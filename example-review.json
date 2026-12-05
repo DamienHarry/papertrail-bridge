@@ -1,0 +1,36 @@
+{
+  "question": "What changes fringe spacing in this model?",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Synthetic optics note",
+      "scope": "synthetic excerpt",
+      "doi": "",
+      "text": "Holding wavelength fixed, doubling the screen distance doubles the distance between adjacent fringes in this model."
+    },
+    {
+      "id": "S2",
+      "title": "Synthetic instrument note",
+      "scope": "synthetic excerpt",
+      "doi": "",
+      "text": "Fringe contrast depends on illumination and the camera background."
+    },
+    {
+      "id": "S3",
+      "title": "Synthetic record without an excerpt",
+      "scope": "metadata only",
+      "doi": "",
+      "text": ""
+    }
+  ],
+  "responses": {
+    "deepseek": {
+      "draft": "“doubling the screen distance doubles the distance between adjacent fringes” [S1]. Background: [S3] and [S9].",
+      "peer_review": "The draft uses [S1]."
+    },
+    "kimi": {
+      "draft": "“Contrast is independent of exposure.” [S2]",
+      "peer_review": "The other answer also cites [S3]."
+    }
+  }
+}
