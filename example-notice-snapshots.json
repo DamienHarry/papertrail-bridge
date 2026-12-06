@@ -1,0 +1,209 @@
+{
+  "captured_at": "2026-12-06T01:33:36Z",
+  "snapshots": {
+    "10.1038/s41567-022-01876-6": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.1038/s41567-022-01876-6",
+        "updated-by": [
+          {
+            "DOI": "10.1038/s41567-026-03368-3",
+            "type": "correction",
+            "source": "publisher",
+            "updated": {
+              "date-parts": [
+                [
+                  2026,
+                  7,
+                  2
+                ]
+              ],
+              "date-time": "2026-07-02T00:00:00Z",
+              "timestamp": 1782950400000
+            }
+          }
+        ]
+      }
+    },
+    "10.1038/s41567-026-03368-3": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.1038/s41567-026-03368-3",
+        "update-to": [
+          {
+            "DOI": "10.1038/s41567-022-01876-6",
+            "type": "correction",
+            "source": "publisher",
+            "updated": {
+              "date-parts": [
+                [
+                  2026,
+                  7,
+                  2
+                ]
+              ],
+              "date-time": "2026-07-02T00:00:00Z",
+              "timestamp": 1782950400000
+            }
+          }
+        ]
+      }
+    },
+    "10.1038/s41586-023-05742-0": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.1038/s41586-023-05742-0",
+        "updated-by": [
+          {
+            "DOI": "10.1038/s41586-023-06774-2",
+            "type": "retraction",
+            "source": "retraction-watch",
+            "record-id": "48932",
+            "updated": {
+              "date-parts": [
+                [
+                  2023,
+                  11,
+                  7
+                ]
+              ],
+              "date-time": "2023-11-07T00:00:00Z",
+              "timestamp": 1699315200000
+            }
+          },
+          {
+            "DOI": "10.1038/s41586-023-05742-0",
+            "type": "correction",
+            "source": "retraction-watch",
+            "record-id": "48939",
+            "updated": {
+              "date-parts": [
+                [
+                  2023,
+                  3,
+                  24
+                ]
+              ],
+              "date-time": "2023-03-24T00:00:00Z",
+              "timestamp": 1679616000000
+            }
+          },
+          {
+            "DOI": "10.1038/s41586-023-05742-0",
+            "type": "expression_of_concern",
+            "source": "retraction-watch",
+            "record-id": "48937",
+            "updated": {
+              "date-parts": [
+                [
+                  2023,
+                  9,
+                  1
+                ]
+              ],
+              "date-time": "2023-09-01T00:00:00Z",
+              "timestamp": 1693526400000
+            }
+          },
+          {
+            "DOI": "10.1038/s41586-023-06774-2",
+            "type": "retraction",
+            "source": "publisher",
+            "updated": {
+              "date-parts": [
+                [
+                  2023,
+                  11,
+                  7
+                ]
+              ],
+              "date-time": "2023-11-07T00:00:00Z",
+              "timestamp": 1699315200000
+            }
+          }
+        ],
+        "update-to": [
+          {
+            "DOI": "10.1038/s41586-023-05742-0",
+            "type": "expression_of_concern",
+            "source": "retraction-watch",
+            "record-id": "48937",
+            "updated": {
+              "date-parts": [
+                [
+                  2023,
+                  9,
+                  1
+                ]
+              ],
+              "date-time": "2023-09-01T00:00:00Z",
+              "timestamp": 1693526400000
+            }
+          },
+          {
+            "DOI": "10.1038/s41586-023-05742-0",
+            "type": "correction",
+            "source": "retraction-watch",
+            "record-id": "48939",
+            "updated": {
+              "date-parts": [
+                [
+                  2023,
+                  3,
+                  24
+                ]
+              ],
+              "date-time": "2023-03-24T00:00:00Z",
+              "timestamp": 1679616000000
+            }
+          }
+        ]
+      }
+    },
+    "10.1038/s41586-023-06774-2": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.1038/s41586-023-06774-2",
+        "update-to": [
+          {
+            "DOI": "10.1038/s41586-023-05742-0",
+            "type": "retraction",
+            "source": "retraction-watch",
+            "record-id": "48932",
+            "updated": {
+              "date-parts": [
+                [
+                  2023,
+                  11,
+                  7
+                ]
+              ],
+              "date-time": "2023-11-07T00:00:00Z",
+              "timestamp": 1699315200000
+            }
+          },
+          {
+            "DOI": "10.1038/s41586-023-05742-0",
+            "type": "retraction",
+            "source": "publisher",
+            "updated": {
+              "date-parts": [
+                [
+                  2023,
+                  11,
+                  7
+                ]
+              ],
+              "date-time": "2023-11-07T00:00:00Z",
+              "timestamp": 1699315200000
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -22,3 +22,40 @@ Duet treats metadata-only IDs as absent from the excerpt packet; distinguish the
 A quote match verifies text against the supplied excerpt with Duet's whitespace normalization. It does not prove a scientific claim. Review generated files for private text before sharing.
 
 Run `python3 -m unittest -v` to test the adapter. [MIT](LICENSE). Neither upstream implementation is bundled.
+
+## Check recorded corrections, concerns, and retractions
+
+Citation matching and publication status are separate checks. A DOI can resolve and
+still have a correction, expression of concern, or retraction. Audit a saved
+Crossref snapshot offline, without sending the inventory, questions, or excerpts:
+
+```sh
+python3 notices.py example-notice-inventory.json example-notice-snapshots.json
+```
+
+The [optics article](https://doi.org/10.1038/s41567-022-01876-6) gives one
+correction. The [materials article](https://doi.org/10.1038/s41586-023-05742-0)
+gives three distinct events: a correction, an expression of concern, and a
+retraction. Duplicate records for the November 2023 retraction are combined but
+their publisher and Retraction Watch provenance stays visible. The demo bundles
+only factual update fields from four public [Crossref REST responses](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/),
+recorded on 2026-12-06 at 01:33:36 UTC. No article text is bundled.
+
+For your own run, use the `inventory.json` written by Bridge and create a JSON
+manifest with these two keys:
+
+- `captured_at`: when you captured the snapshots, in UTC with a trailing `Z`.
+- `snapshots`: mapping from DOI to the **whole** saved Crossref work response
+  JSON object (for example, from `https://api.crossref.org/works/10.1038/s41567-022-01876-6`).
+  Leave a DOI out or set it to JSON `null` if you do not have a response. You may
+  also include responses for notice DOIs to check links in both directions.
+
+The CLI takes the inventory and manifest paths in that order and prints JSON to
+stdout. It does not download anything or execute any input. A notice seen through
+a reciprocal link can be reported even when the original work's own snapshot is
+missing or invalid; check the separate `snapshot` field. Events are merged only
+when original DOI, notice DOI, normalized type, and date match exactly. Different
+date precision or conflicting metadata stays visible rather than being guessed.
+A valid work record without matching links is labeled `no_notice_in_snapshot`,
+not “clear.” A missing, mismatched, or malformed record never counts as checked.
+Metadata can lag or be incomplete; confirm consequential decisions with the publisher.
