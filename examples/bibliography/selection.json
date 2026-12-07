@@ -1,0 +1,36 @@
+{
+  "reviews": {
+    "oscillator": {
+      "sources": {
+        "S1": {
+          "title": "Geometric numerical integration illustrated by the Störmer–Verlet method",
+          "doi": "https://doi.org/10.1017/S0962492902000144",
+          "has_excerpt": true
+        }
+      }
+    },
+    "convergence": {
+      "sources": {
+        "S3": {
+          "title": "Geometric numerical integration illustrated by the Störmer–Verlet method",
+          "doi": "10.1017/s0962492902000144",
+          "has_excerpt": false
+        }
+      }
+    }
+  },
+  "select": [
+    {
+      "review": "oscillator",
+      "source": "S1"
+    },
+    {
+      "review": "convergence",
+      "source": "S3"
+    },
+    {
+      "review": "convergence",
+      "source": "S9"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "local-bibliography-key",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Hairer",
+        "given": "Ernst"
+      },
+      {
+        "family": "Lubich",
+        "given": "Christian"
+      },
+      {
+        "family": "Wanner",
+        "given": "Gerhard"
+      }
+    ],
+    "title": "Geometric numerical integration illustrated by the Störmer–Verlet method",
+    "container-title": "Acta Numerica",
+    "volume": "12",
+    "page": "399–450",
+    "issued": {
+      "date-parts": [
+        [
+          2003
+        ]
+      ]
+    },
+    "DOI": "10.1017/s0962492902000144"
+  }
+]

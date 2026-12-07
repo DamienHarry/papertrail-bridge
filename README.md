@@ -59,3 +59,43 @@ date precision or conflicting metadata stays visible rather than being guessed.
 A valid work record without matching links is labeled `no_notice_in_snapshot`,
 not “clear.” A missing, mismatched, or malformed record never counts as checked.
 Metadata can lag or be incomplete; confirm consequential decisions with the publisher.
+
+## Move checked references into a manuscript
+
+A label such as S1 is local to one review. It is not a stable manuscript key.
+The bibliography handoff accepts explicitly selected review labels and locally
+saved CSL JSON. It writes one bibliography entry per normalized DOI, plus a
+review-to-citation map you can use when editing a manuscript.
+
+```sh
+python3 bibliography.py examples/bibliography/selection.json examples/bibliography/saved-csl.json references-demo
+pandoc examples/bibliography/manuscript.md --citeproc --bibliography=references-demo/references.json -t plain
+```
+
+Pandoc is optional for the export; it is used to render the example manuscript.
+Here two selections point to one
+[Störmer–Verlet article](https://www.cambridge.org/core/journals/acta-numerica/article/abs/geometric-numerical-integration-illustrated-by-the-stormerverlet-method/E55395D5DD7A4E0526D10EA74DA6C46B).
+The demonstration's review inventories and excerpt flags are synthetic; the
+bibliographic fields come from the publisher. After rendering, there should be
+two in-text citations and one bibliography entry. A deliberately unknown
+selection (S9) remains in the map but does not become a reference.
+
+- In the selection JSON, `reviews` maps each of your own short labels to an
+  inventory JSON object (copy in the contents of `inventory.json` emitted by
+  Bridge). `select` is an ordered list of objects with `review` and `source`
+  fields, e.g. `{"review":"oscillator","source":"S1"}`. No linked files are read.
+- The metadata input is an array of saved CSL JSON records with DOI, title and
+  type. You can obtain these independently, for example using
+  [Crossref content negotiation](https://www.crossref.org/documentation/retrieve-metadata/content-negotiation/).
+  This program does not fetch anything or invent missing metadata.
+- The destination directory must be new. `references.json` is the exported CSL
+  bibliography. `citation-map.json` reports each selected label, any recorded
+  excerpt flag, and a copyable Pandoc citation such as
+  `[@doi-2c77b88d27d907ff053e]` when export succeeded.
+- Unknown labels, invalid DOIs, missing or conflicting metadata, and title
+  disagreements need review. They do not get citations. Cite keys are derived
+  from normalized DOI rather than review name, title or selection order.
+
+These outputs do not modify your manuscript or reviews. Metadata agreement does
+not prove a claim, and an excerpt flag does not mean a quotation was verified.
+Use the separate notice audit and check the underlying paper as needed.
