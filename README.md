@@ -50,6 +50,20 @@ existing destination exit 2. By default a successful conversion exits 0.
 `--counts-only` omits prose, IDs, titles, DOIs and fingerprints. Review the
 remaining aggregate counts before sharing them.
 
+## Follow a direct quote into a revised handout
+
+The optics example includes a direct quote from S1 and a sentence missing from S2. With a current [Duet Evidence](https://github.com/DamienHarry/duet-evidence) checkout next to this project, try the following in a fresh directory layout from the PaperTrail Bridge root.
+
+```sh
+python3 bridge.py example-review.json quote-review --both
+python3 ../duet-evidence/duet.py quote-review/packet.json --inventory quote-review/inventory.json --replay quote-review/replay.json --export-highlights S1 optics
+node ../duet-evidence/anchors.cjs optics/original.txt examples/expanded-screen.txt optics/highlights.jsonld --locations --check
+```
+
+The S1 text moves from line 1 to line 5 in the [expanded handout](examples/expanded-screen.txt). Open the [offline review](https://damienharry.github.io/DamienHarry/demos/duet-evidence/) and load the same three local files to inspect the match. Changing the export to `S2` with a new destination blocks it because the quote is missing. Export only checks the chosen source. It does not resolve the other issues in this example.
+
+The export writes the **complete selected excerpt** and new Web Annotation highlights with nearby text. Keep them private. It requires no API key or model request.
+
 ## Check recorded corrections, concerns, and retractions
 
 Citation matching and publication status are separate checks. A DOI can resolve and

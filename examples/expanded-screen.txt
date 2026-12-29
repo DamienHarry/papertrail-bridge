@@ -1,0 +1,7 @@
+Optics exercise · revised handout
+
+The following model assumes the familiar small-angle classroom setup.
+
+Holding wavelength fixed, doubling the screen distance doubles the distance between adjacent fringes in this model.
+
+The camera settings are discussed separately in the next section.
