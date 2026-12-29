@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Find citations that changed papers when a bibliography changed. Compare CSL JSON libraries by DOI, inspect a Pandoc document and export a separate bibliography using the original keys.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PaperTrail Bridge · Citation key review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='8' fill='%23223639'/%3E%3Cpath d='M8 10c21 0 7 24 28 24M8 34c21 0 7-24 28-24' stroke='%23fad09e' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>@@CSS@@</style>
+</head>
+<body>
+<a href="#map" class="skip" data-zh="跳至引用键对照">Skip to key map</a>
+<header><div class="shell head">
+  <div class="wordmark">
+    <svg width="36" height="36" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="9" fill="currentColor"/><path d="M8 12h3c14 0 6 18 20 18h3" stroke="#ffd79b" stroke-width="3.5"/><path d="M8 30h3c14 0 6-18 20-18h3" stroke="#9ce5d9" stroke-width="3.5"/></svg>
+    <strong>PaperTrail <em>Bridge</em></strong>
+  </div>
+  <nav>
+    <button id="lang" class="plain">中文</button>
+    <button id="guide" class="plain" data-zh="使用指南">Guide</button>
+    <button id="open" class="filled">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 16V4h6l2 2h6v10H3Z" stroke-linejoin="round"/><path d="M4 10h12"/></svg>
+      <span data-zh="选择文件">Open files</span>
+    </button>
+  </nav>
+</div></header>
+<main class="shell">
+  <section id="intro" aria-labelledby="title">
+    <div>
+      <div class="eyebrow"><span class="dot"></span><span id="context"></span></div>
+      <h1 id="title" tabindex="-1"></h1>
+      <p id="lead"></p>
+    </div>
+    <div class="health" id="health"></div>
+  </section>
+  <div class="columns">
+    <section class="panel chart" id="map" tabindex="-1" aria-labelledby="mapTitle">
+      <div class="bar">
+        <h2 id="mapTitle" data-zh="引用键对照">Citation key map</h2>
+        <div class="modes" role="group" aria-labelledby="mapTitle">
+          <button id="raw" aria-pressed="true" data-zh="直接换库">As updated</button>
+          <button id="preview" aria-pressed="false" data-zh="预览复原">Preview repair</button>
+        </div>
+      </div>
+      <div class="filter">
+        <label for="search" class="sr" data-zh="查找引用键、标题或 DOI">Find a key, title or DOI</label>
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 5 5"/></svg>
+          <input type="search" id="search" placeholder="Find a key, title or DOI" maxlength="150" autocomplete="off" spellcheck="false">
+        </div>
+        <label for="filter" class="sr" data-zh="按状态筛选">Filter by status</label>
+        <select id="filter">
+          <option value="all" data-zh="全部引用键">All keys</option>
+          <option value="reused" data-zh="指向改变">Reused keys</option>
+          <option value="missing" data-zh="键已缺失">Missing keys</option>
+          <option value="issue" data-zh="需核对">Needs review</option>
+          <option value="edits" data-zh="书目信息变化">Metadata edits</option>
+        </select>
+      </div>
+      <div id="chart" aria-labelledby="mapTitle">
+        <div class="labels"><span data-zh="原文献库">Original library</span><span id="rightLabel"></span></div>
+        <div id="paths"><div id="links"></div><div id="rows"></div></div>
+      </div>
+      <div id="empty" hidden><p data-zh="没有符合条件的引用键。">No matching keys.</p><button class="outline" id="clear" data-zh="清除筛选">Clear filters</button></div>
+      <div class="pager" id="pager">
+        <button id="previous" class="outline" data-zh="上一页">Previous</button>
+        <span id="page"></span>
+        <button id="next" class="outline" data-zh="下一页">Next</button>
+      </div>
+      <div class="legend">
+        <svg class="legendIcon" width="30" height="18" viewBox="0 0 32 18" fill="none" aria-hidden="true"><path d="M2 4c18 0 10 10 28 10" stroke="currentColor" stroke-width="2.5"/><circle fill="currentColor" cx="2" cy="4" r="2"/><circle fill="currentColor" cx="30" cy="14" r="2"/></svg>
+        <p id="legend"></p>
+      </div>
+    </section>
+    <aside class="panel proof" id="proof" aria-labelledby="focus" tabindex="-1">
+      <div class="eyebrow" data-zh="逐条核对">Citation detail</div>
+      <h2 id="focus"></h2>
+      <div id="detail"></div>
+      <button id="back" class="plain" data-zh="返回对照图">Back to key map</button>
+    </aside>
+  </div>
+  <section class="actions" aria-labelledby="result">
+    <div><h2 id="result"></h2><p id="outcome"></p></div>
+    <div class="buttons">
+      <button id="stats" class="outline" data-zh="导出统计">Save counts</button>
+      <button id="save" class="filled" data-zh="导出文献库">Export bibliography</button>
+    </div>
+  </section>
+  <details id="more"><summary data-zh="查看循环错位与元数据变化">Inspect cycles and metadata changes</summary><div id="cycles"></div></details>
+  <p id="activity" role="status" class="sr"></p>
+</main>
+<footer class="shell">
+  <span data-zh="数据仅在本页处理，关闭后不保留。">Files stay in this tab. No saved session.</span>
+  <div class="buttons">
+    <button class="plain" id="sample" data-zh="潮汐站示例">Tide station sample</button>
+    <button class="plain" id="problem" data-zh="冲突示例">Conflict sample</button>
+    <button class="plain" id="offline" data-zh="保存离线工具">Save offline app</button>
+  </div>
+</footer>
+<dialog id="files" aria-labelledby="fileTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="fileTitle" data-zh="对照两个文献库">Compare libraries</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <p data-zh="选择两份带 DOI 的 CSL JSON 导出文件，单个文件不超过 16 MiB。可添加 Pandoc JSON，只检查稿子用到的引用键。">Choose two CSL JSON exports with DOIs, up to 16 MiB each. Add a Pandoc JSON document to check just the keys used in a manuscript.</p>
+    <div class="pick"><label for="old" data-zh="1　原文献库">1　Original CSL JSON</label><input type="file" accept=".json,.csljson,application/json" id="old"></div>
+    <div class="pick"><label for="updated" data-zh="2　更新后的文献库">2　Updated CSL JSON</label><input type="file" accept=".json,.csljson,application/json" id="updated"></div>
+    <div class="pick"><label for="doc" data-zh="3　Pandoc JSON 稿件（可选）">3　Pandoc JSON document (optional)</label><input type="file" accept=".json,application/json" id="doc"></div>
+    <button id="unpick" class="plain" data-zh="移除稿件">Remove document</button>
+    <details><summary data-zh="如何转换 Markdown 或 .bib 文件">Convert Markdown or a .bib file</summary>
+      <p data-zh="在自己的电脑上用 Pandoc 转换。稿件需在执行 citeproc 前导出。">On your computer, use Pandoc to convert local files. Export the document before running citeproc.</p>
+      <pre>pandoc --sandbox -f markdown -t json paper.md -o paper.json
+pandoc --sandbox -f biblatex -t csljson library.bib -o library.json</pre>
+    </details>
+    <p id="fileError" role="alert"></p>
+    <div class="buttons end"><button id="run" class="filled" data-zh="开始对照">Compare files</button></div>
+  </div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="helpTitle" data-zh="核对更新后的文献库">Check a bibliography update</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <ol>
+      <li data-zh="点原文献库的引用键。连线指向更新后同一篇论文的位置。同一行的右侧是保留旧键时实际引用的文章。">Pick an original key. A line follows the same work into the updated library. Read straight across to see what citing the unchanged key now means.</li>
+      <li data-zh="切换到「预览复原」。用新版文献记录与原引用键组成独立文献库。原稿、旧库和新库都不会被改写。">Choose Preview repair. The proposed bibliography combines updated records with the original IDs. It leaves your manuscript and both input files untouched.</li>
+      <li data-zh="导出后把它用作这篇稿子的唯一外部文献库，再次排版核对正文和文末列表。">Use the exported bibliography as the manuscript’s only external source. Render again and inspect the in-text citations and reference list.</li>
+    </ol>
+    <h3 data-zh="何时需要人工核对">When to review</h3>
+    <p data-zh="按 CSL 的 id 键与 DOI 比较，要求标题、类型、作者等署名及年份一致。遇到缺失或重复 DOI、冲突、无法识别的字段格式会暂停导出。只核对本地文件，不鉴定论文内容或 DOI 真伪。">Checks CSL IDs against DOIs, titles, item types, credits and years. Missing or duplicate matches, conflicting records and unsupported values can block export. This local comparison cannot validate DOI registration or the claims in a paper.</p>
+    <p data-zh="稿件可来自 Pandoc 解析后的 JSON。不能处理内嵌 references、nocite、已执行 citeproc 的结果和会改写引文的过滤器。未选稿件时检查全部旧键，不估计出现次数。">Use Pandoc JSON before citeproc. Inline references, nocite and filters that change citations are outside this model. Without a document, it checks all original keys and does not estimate citation counts.</p>
+    <p data-zh="潮汐站的文章、DOI 和示例文字均为虚构。文中的引用编号只能结合对应文末列表阅读。">The tide station papers, DOIs and text are fictional. Read each reference number against the bibliography that produced it.</p>
+    <div class="buttons"><button class="outline" id="trySample" data-zh="打开示例">Load sample</button><button class="outline" id="tryConflict" data-zh="查看冲突示例">See a conflict</button></div>
+  </div>
+</dialog>
+<dialog id="export" aria-labelledby="exportTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="exportTitle" data-zh="保存独立文献库">Save a separate library</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <p id="explain"></p>
+    <p id="scopeWarning" class="warning"></p>
+    <p data-zh="只保留支持的书目字段，略去附注、附件、URL 和自定义字段。标题、署名和 DOI 仍在文件里。请勿用它覆盖文献管理器的主库。">Keeps supported bibliographic fields. Notes, attachments, URLs and custom fields are left out. Titles, credits and DOIs remain private material. Keep your master library separate.</p>
+    <p data-zh="把稿件的文献来源换成这一份，重新排版。检查使用的格式能否正确显示所有需要的字段。">Replace the manuscript’s bibliography with this file. Render the manuscript again and check that the citation style has all the fields it needs.</p>
+    <pre>pandoc paper.md --citeproc --bibliography=relinked.json -o review.html</pre>
+    <div class="buttons end"><button id="download" class="filled" data-zh="保存 relinked.json">Save relinked.json</button></div>
+  </div>
+</dialog>
+<script>@@JS@@</script>
+</body>
+</html>

@@ -9,15 +9,23 @@ permissions:
 
 jobs:
   test:
-    name: Check replay, notices and bibliography fixtures
+    name: Check citation links, saved notices and bibliography handoff
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          package-manager-cache: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
-      - run: python -B -m unittest test_bibliography.py test_bridge.py test_notices.py
+      - run: node --test keys.test.cjs
+      - run: python -B -m unittest test_bibliography.py test_bridge.py test_notice_comparison.py test_notices.py
+      - run: node build.cjs --check
+      - run: node keys.cjs examples/keys/original.json examples/keys/updated.json --document examples/keys/manuscript.json --counts
       - run: python -B bridge.py example-review.json --both --counts-only
+      - run: python -B notices.py examples/keys/original.json examples/keys/notices-after.json --csl --before examples/keys/notices-before.json --counts-only

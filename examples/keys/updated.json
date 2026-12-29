@@ -1,0 +1,90 @@
+[
+  {
+    "id": "lin24a",
+    "title": "A night record of wave intervals",
+    "DOI": "10.0000/tide.waves",
+    "type": "article-journal",
+    "container-title": "Simulated Coast Reports",
+    "author": [
+      {
+        "family": "Lin",
+        "given": "Jia"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "volume": "3",
+    "page": "11–20"
+  },
+  {
+    "id": "lin24b",
+    "title": "Measuring low-tide sand drift",
+    "DOI": "10.0000/tide.sand",
+    "type": "article-journal",
+    "container-title": "Simulated Coast Reports",
+    "author": [
+      {
+        "family": "Lin",
+        "given": "Jia"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "volume": "3",
+    "page": "21–32"
+  },
+  {
+    "id": "lin24c",
+    "title": "Wind sensors on the pier",
+    "DOI": "10.0000/tide.wind",
+    "type": "article-journal",
+    "container-title": "Simulated Coast Reports",
+    "author": [
+      {
+        "family": "Lin",
+        "given": "Jia"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "volume": "3",
+    "page": "1–10"
+  },
+  {
+    "id": "reed21",
+    "title": "Clock checks at the tide station",
+    "DOI": "10.0000/tide.clock",
+    "type": "article-journal",
+    "container-title": "Simulated Coast Reports",
+    "author": [
+      {
+        "family": "Reed",
+        "given": "Eva"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "volume": "1",
+    "page": "1–4"
+  }
+]

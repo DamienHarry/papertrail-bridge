@@ -1,8 +1,57 @@
 # PaperTrail Bridge
 
-**Audit saved DeepSeek and Kimi research drafts without another model request.**
+**Would you notice if your bibliography changed which paper you cited?** Four keys still work. Five of six citations now lead to the wrong source.
 
-PaperTrail Bridge is a Python 3.9+ adapter from [Deep Brain Research](https://github.com/DamienHarry/deep-brain-research) review JSON to [Duet Evidence](https://github.com/DamienHarry/duet-evidence) offline replay. It preserves the question and nonempty excerpts, and keeps drafts separate from peer critiques. It has no external dependencies and does not use the network.
+[Try the tide station](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/) · [Inspect a conflict](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#conflict) · [中文](./README.zh-CN.md) · [Offline HTML](./index.html) · [Sample counts](./examples/keys/counts.json)
+
+[![The old lin24a cited wind sensors. After the update it points to wave intervals. The wind paper moved to lin24c.](./docs/keys.png)](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/)
+
+## Catch a silent change
+
+In this [fictional manuscript](./examples/keys/manuscript.md), the sentence about wind sensors still ends with `[1, p. 8]` after the library is updated. The new reference 1 is a paper about waves.
+
+1. Select **lin24a**. Read straight across to see what the same key cites now. Follow the green line to **lin24c**, where the wind paper moved. Choose **Next** to see the second mention.
+2. Choose **Preview repair**. Three keys form a cycle. Swapping them one at a time would risk replacing a key twice.
+3. Export a separate CSL JSON file that assigns the original keys to the matching current records. Use it as this manuscript’s only bibliography and render again. Both input files and the manuscript stay unchanged.
+
+Open `index.html` offline. It works without a server or an account. Use two CSL JSON files to compare every original key, or add a Pandoc JSON document to count just the actual citations. Code examples are ignored. For local documents, the surrounding words start hidden and stay out of all exports.
+
+## Reproduce the result
+
+Use Node.js 22.12+ without a package install. The destination must be a new `.json` file.
+
+```sh
+node keys.cjs examples/keys/original.json examples/keys/updated.json --document examples/keys/manuscript.json --counts --out relinked.json
+node keys.cjs examples/keys/original.json relinked.json --document examples/keys/manuscript.json --check
+```
+
+The first run reports 3 reused keys, 0 missing and 5 affected citations. The second finds all four IDs linked to the original DOIs. With a trusted Pandoc 3 on your path, run `python3 render_check.py`. It checks the numeric and author-date renderings byte for byte and uses only temporary output files.
+
+Already using BibLaTeX and Markdown? Enable the local Pandoc reader explicitly. Use `.bibtex` for Pandoc’s BibTeX reader. Files ending in `.bib` or `.biblatex` use BibLaTeX.
+
+```sh
+node keys.cjs old.bib updated.bib --document draft.md --pandoc --check --counts
+```
+
+- `--check` returns 1 if the **input** needs attention, even when you also request a repaired file. Check the new file in a second run. Invalid input returns 2.
+- `--counts` omits IDs, titles and text. `--details` includes private IDs, DOIs, titles and group positions. The renewed library includes bibliographic data, even if you filter the screen.
+- Automatic matching needs a unique DOI, comparable title and matching type. If credits or publication years differ, the match needs review. If any selected key needs review, the export stops. Review figure references and other filter-specific keys separately. See [matching rules and file limits](./docs/keys.md).
+
+## Check saved notices for these papers
+
+Try this with `relinked.json` from the first command. The example records are fictional.
+
+```sh
+python3 notices.py relinked.json examples/keys/notices-after.json --csl --before examples/keys/notices-before.json
+```
+
+One retraction appears for the first time in these captures. The wind paper’s correction acquired a more precise date. The clock paper lacks an earlier snapshot. The sand paper’s concern remains worth checking even though its latest work response is missing. See [the four kinds of change](./examples/keys/notice-counts.json).
+
+Use `--counts-only` for a summary with no dates or identifiers. Add `--check` to exit 1 when either capture has notices, invalid records or incomplete coverage. A captured link is a reason to consult the publisher. Its absence cannot certify a work.
+
+## Review a saved research draft
+
+The original Python 3.9+ tools run independently. `bridge.py` is an adapter from [Deep Brain Research](https://github.com/DamienHarry/deep-brain-research) review JSON to [Duet Evidence](https://github.com/DamienHarry/duet-evidence) offline replay. It preserves the question and nonempty excerpts, and keeps drafts separate from peer critiques. It has no external dependencies and does not use the network.
 
 ## Try the synthetic optics fixture
 

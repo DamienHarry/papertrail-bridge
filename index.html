@@ -1,0 +1,2513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Find citations that changed papers when a bibliography changed. Compare CSL JSON libraries by DOI, inspect a Pandoc document and export a separate bibliography using the original keys.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E9Nj0/8XiKa8HkhqVo8fwQFjL6NXyOZvXuQEM325EIg='; style-src 'sha256-YA/KBxmw8xrRf51jNW/h6v++J3lFq+YNx9t4aXedowM='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PaperTrail Bridge · Citation key review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='8' fill='%23223639'/%3E%3Cpath d='M8 10c21 0 7 24 28 24M8 34c21 0 7-24 28-24' stroke='%23fad09e' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f6f5f0;
+  --paper: #fffefa;
+  --ink: #1d3236;
+  --muted: #52666a;
+  --line: #d7ded9;
+  --edge: #98a9a5;
+  --red: #a53a24;
+  --salmon: #fff0e9;
+  --accent: #006b5e;
+  --sea: #e3f3ee;
+  --plum: #704983;
+  --lilac: #f1edf6;
+  --gold: #755310;
+  --wheat: #fff2cd;
+  --flat: #efefea;
+  --focus: #085ed0;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", "Songti SC", "Noto Serif CJK SC", serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font:
+    16px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f191c;
+    --paper: #19282c;
+    --ink: #f0f3ec;
+    --muted: #b3c4c6;
+    --line: #354a4e;
+    --edge: #70878d;
+    --red: #ffac91;
+    --salmon: #422c27;
+    --accent: #6de0c7;
+    --sea: #143d39;
+    --plum: #d8b4f2;
+    --lilac: #3e3352;
+    --gold: #ffd586;
+    --wheat: #423417;
+    --flat: #283a3e;
+    --focus: #8fbdfb;
+    color-scheme: dark;
+  }
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+p,
+h1,
+h2,
+h3,
+ul,
+ol {
+  margin: 0;
+}
+body,
+button,
+input,
+select {
+  color: var(--ink);
+}
+body {
+  overflow-wrap: anywhere;
+}
+button,
+select,
+input {
+  font: inherit;
+  font-size: 14px;
+  background: none;
+  max-width: 100%;
+}
+button,
+summary,
+select,
+input[type="file"] {
+  cursor: pointer;
+}
+button,
+select {
+  font-weight: 600;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  padding: 8px 14px;
+  border-radius: 8px;
+  min-height: 40px;
+  line-height: 1.35;
+}
+input,
+select,
+.outline {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--paper);
+  padding: 8px 12px;
+}
+select {
+  height: 40px;
+}
+button svg,
+.legendIcon {
+  flex: none;
+}
+button:not(:disabled):hover,
+.outline:hover,
+input[type="file"]:hover {
+  background: var(--flat);
+  border-color: var(--edge);
+}
+:focus-visible,
+.skip:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+button.filled {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+button.filled:not(:disabled):hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+button.plain {
+  padding-inline: 9px;
+}
+.sr,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  top: 10px;
+  left: 20px;
+  padding: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  z-index: 4;
+}
+.shell {
+  margin-inline: auto;
+  width: min(1168px, calc(100% - 88px));
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.head,
+.wordmark,
+nav,
+.bar,
+.buttons,
+.actions,
+.filter,
+footer,
+.pager,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.head,
+.bar,
+.actions,
+.pager,
+footer {
+  justify-content: space-between;
+}
+.head {
+  padding-block: 15px;
+}
+.wordmark {
+  font: 700 25px/1.15 var(--serif);
+  letter-spacing: -1px;
+}
+.wordmark em {
+  font-style: normal;
+  font-weight: 400;
+}
+.wordmark svg {
+  flex: none;
+  color: #223639;
+}
+.buttons,
+.bar,
+footer {
+  flex-wrap: wrap;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.16;
+  text-wrap: balance;
+}
+h1 {
+  margin: 10px 0;
+  font: normal clamp(36px, 4.15vw, 56px) / 1.06 var(--serif);
+  letter-spacing: -0.045em;
+}
+h1 strong {
+  color: var(--red);
+  font-weight: normal;
+}
+h2 {
+  font: 600 22px/1.25 var(--serif);
+  letter-spacing: -0.5px;
+}
+h3 {
+  font-size: 17px;
+}
+:lang(zh-CN) h1 {
+  font-size: clamp(32px, 3.65vw, 47px);
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+}
+:lang(zh-CN) h2 {
+  font-family: inherit;
+  font-size: 20px;
+}
+#intro {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px 0 27px;
+}
+.eyebrow,
+.labels,
+.tiny,
+code,
+.tag {
+  font: 600 12px/1.45 var(--mono);
+}
+.eyebrow,
+.labels,
+.tiny {
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  color: var(--muted);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+#lead,
+#outcome {
+  color: var(--muted);
+}
+#lead {
+  font-size: 16px;
+}
+.health {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+}
+.health button {
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 20px;
+  position: relative;
+}
+.health button:not(:first-child):before {
+  content: "";
+  width: 1px;
+  background: var(--line);
+  position: absolute;
+  inset: 6px auto 6px -1px;
+}
+.health button[aria-pressed="true"] {
+  background: var(--paper);
+  border-color: var(--edge);
+}
+.health b {
+  font: normal 34px/1 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.health span {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 14px;
+}
+.health .attention b {
+  color: var(--red);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(290px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.panel,
+.actions {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 23px;
+  box-shadow: 0 2px 3px #15262303;
+}
+.chart {
+  overflow: visible;
+}
+.modes {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 3px;
+  background: var(--flat);
+  border-radius: 9px;
+  padding: 3px;
+}
+.modes button {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 13px;
+  color: var(--muted);
+  border-radius: 6px;
+}
+.modes button[aria-pressed="true"] {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #22363914;
+}
+.filter {
+  margin: 18px 0 20px;
+  gap: 12px;
+}
+.search {
+  flex: 1;
+  position: relative;
+}
+.search svg {
+  color: var(--muted);
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  pointer-events: none;
+}
+.search input {
+  width: 100%;
+  height: 40px;
+  padding-left: 36px;
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#chart {
+  --gap: clamp(92px, 10vw, 154px);
+}
+.labels,
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  align-items: stretch;
+}
+.labels {
+  margin-bottom: 9px;
+}
+#paths {
+  position: relative;
+}
+#rows {
+  display: grid;
+  gap: 9px;
+}
+#links {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+#links svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+#links path,
+#links circle {
+  stroke: var(--edge);
+  stroke-width: 1.9;
+  fill: none;
+}
+#links path.selected {
+  stroke: var(--accent);
+  stroke-width: 3.6;
+}
+#links path.other {
+  stroke: var(--plum);
+  stroke-width: 2.1;
+}
+#links path.quiet {
+  stroke-dasharray: 4 5;
+  stroke: var(--muted);
+}
+#links circle {
+  fill: var(--edge);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+#links circle.selected {
+  fill: var(--accent);
+}
+#links circle.other {
+  fill: var(--plum);
+}
+.pair {
+  align-items: stretch;
+  position: relative;
+}
+.entry,
+.book {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 13px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  text-align: left;
+}
+.entry {
+  position: relative;
+  width: 100%;
+  font-weight: 500;
+}
+.entry[aria-pressed="true"],
+.book.match {
+  background: var(--sea);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 0.5px var(--accent);
+}
+.entry[aria-pressed="true"]:not(:disabled):hover {
+  background: var(--sea);
+  border-color: var(--accent);
+}
+.book.changed {
+  background: var(--salmon);
+  border: 1px dashed var(--red);
+}
+.entry[aria-pressed="true"] .key,
+.book.match .key {
+  color: var(--accent);
+}
+.book.changed .key,
+.book.changed .bookState {
+  color: var(--red);
+}
+.keyline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  width: 100%;
+}
+.key {
+  font: 700 14px/1.4 var(--mono);
+}
+.key,
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  display: block;
+}
+.title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.bookState,
+.mentions {
+  font-size: 12px;
+  font-weight: 600;
+  flex: none;
+  color: var(--muted);
+}
+.book.match .bookState {
+  color: var(--accent);
+}
+.mentions.issue {
+  color: var(--gold);
+}
+.mobile {
+  display: none;
+}
+.legend {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 18px;
+  gap: 9px;
+  align-items: flex-start;
+}
+.legendIcon {
+  margin-top: 1px;
+  color: var(--accent);
+}
+.pager {
+  margin: 16px 0 3px;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pager button {
+  min-height: 36px;
+  font-size: 13px;
+}
+#empty {
+  text-align: center;
+  padding: 35px 0;
+}
+#empty button {
+  margin-top: 10px;
+}
+.proof .eyebrow {
+  margin-bottom: 10px;
+}
+.proof h2 {
+  font: 700 22px/1.3 var(--mono);
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+.proof .meta {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.evidence {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.evidence p {
+  font: 500 19px/1.35 var(--serif);
+  margin-top: 6px;
+  text-wrap: pretty;
+}
+.evidence code {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-top: 5px;
+  user-select: all;
+}
+.evidence.wrong .tiny,
+.loss {
+  color: var(--red);
+}
+.evidence.right .tiny,
+.confirmed {
+  color: var(--accent);
+}
+.tip {
+  font-size: 14px;
+  padding: 12px 13px;
+  background: var(--sea);
+  border-radius: 9px;
+  margin-top: 6px;
+}
+.tip b {
+  color: var(--accent);
+}
+.tip.warning,
+.warning {
+  background: var(--wheat);
+  color: var(--gold);
+}
+.tip.warning b {
+  color: var(--gold);
+}
+#detail .extra {
+  font-size: 13px;
+  margin-top: 11px;
+  color: var(--muted);
+}
+#back {
+  display: none;
+}
+.actions {
+  margin-top: 18px;
+  gap: 16px;
+}
+.actions .buttons {
+  flex: none;
+}
+.actions p {
+  font-size: 14px;
+  margin-top: 4px;
+}
+#more {
+  padding: 16px 0;
+}
+summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 8px 0;
+  width: fit-content;
+}
+summary:hover,
+footer button:hover {
+  color: var(--accent);
+}
+#cycles {
+  margin: 7px 0 12px;
+  max-width: 780px;
+}
+#cycles p {
+  font-size: 14px;
+}
+#cycles code {
+  display: block;
+  margin: 6px 0;
+  font-size: 13px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 25px;
+  font-size: 13px;
+  color: var(--muted);
+}
+footer .buttons {
+  gap: 4px;
+}
+footer button {
+  font-size: 13px;
+}
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  width: min(580px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #0b2228a8;
+}
+.dialogBody {
+  padding: 25px;
+}
+.dialogBody .bar {
+  flex-wrap: nowrap;
+}
+.dialogBody .bar .close {
+  flex: none;
+}
+dialog p,
+dialog ol {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 13px 0;
+}
+dialog ol {
+  padding-left: 22px;
+}
+dialog li {
+  padding-left: 3px;
+  margin: 6px 0;
+}
+dialog h3 {
+  margin-top: 20px;
+}
+dialog .warning {
+  padding: 10px 13px;
+  border-radius: 6px;
+}
+pre {
+  background: var(--flat);
+  padding: 13px;
+  border-radius: 8px;
+  font: 13px/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.pick {
+  margin: 15px 0 6px;
+}
+.pick label {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 5px;
+}
+.pick input {
+  display: block;
+  width: 100%;
+}
+input::file-selector-button {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--flat);
+  padding: 7px 11px;
+  margin-right: 10px;
+}
+#unpick {
+  font-size: 13px;
+  margin: 0 0 5px;
+}
+.end {
+  justify-content: flex-end;
+}
+#fileError {
+  color: var(--red);
+  font-weight: 600;
+}
+@media (max-width: 1080px) {
+  .shell {
+    width: calc(100% - 48px);
+  }
+  #intro {
+    gap: 14px;
+  }
+  .health button {
+    padding-inline: 13px;
+  }
+  .panel,
+  .actions {
+    padding: 19px;
+  }
+  .columns {
+    gap: 13px;
+  }
+  #chart {
+    --gap: 80px;
+  }
+  .entry,
+  .book {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 924px) {
+  #intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 0 16px;
+  }
+  .health {
+    width: 100%;
+    max-width: 490px;
+  }
+  .health button {
+    flex: 1;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 5px 11px;
+  }
+  .health b {
+    font-size: 25px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #chart {
+    --gap: clamp(80px, 15vw, 134px);
+  }
+  .proof #detail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 20px;
+  }
+  .proof .meta,
+  .tip,
+  #detail .extra {
+    grid-column: 1/-1;
+  }
+  .proof .meta {
+    margin-bottom: 4px;
+  }
+  .evidence {
+    padding: 10px 0;
+  }
+  #back {
+    display: inline-flex;
+    margin-top: 10px;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .actions .buttons {
+    flex-shrink: 1;
+  }
+}
+@media (max-width: 650px) {
+  .shell {
+    width: calc(100% - 32px);
+  }
+  .wordmark {
+    font-size: 22px;
+    gap: 8px;
+    letter-spacing: -0.7px;
+  }
+  .wordmark svg {
+    width: 31px;
+    height: 31px;
+  }
+  .head {
+    padding: 12px 0;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  nav {
+    gap: 4px;
+  }
+  .health button {
+    flex-direction: column;
+    gap: 5px;
+    justify-content: center;
+  }
+  .health span {
+    font-size: 13px;
+  }
+  .panel,
+  .actions {
+    padding: 16px;
+    border-radius: 12px;
+  }
+  .filter {
+    gap: 8px;
+  }
+  #chart {
+    --gap: 43px;
+  }
+  .entry,
+  .book {
+    padding: 8px;
+  }
+  .key {
+    font-size: 13px;
+  }
+  .title {
+    font-size: 13px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .bookState,
+  .mentions {
+    display: none;
+  }
+  .labels {
+    font-size: 11px;
+    letter-spacing: 0.035em;
+  }
+  .search input,
+  select {
+    font-size: 14px;
+    padding-right: 6px;
+  }
+  .proof #detail {
+    display: block;
+  }
+  #detail .meta {
+    margin-bottom: 10px;
+  }
+  .evidence p {
+    font-size: 18px;
+  }
+  .dialogBody {
+    padding: 17px;
+  }
+}
+@media (max-width: 516px) {
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  nav {
+    display: contents;
+  }
+  .head #lang {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .head #guide {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .head #open {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .wordmark strong {
+    font-size: 20px;
+  }
+  #intro {
+    padding-block: 18px 13px;
+    gap: 9px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+  .health button {
+    padding: 6px 4px;
+  }
+  .health span {
+    font-size: 12px;
+  }
+  .filter {
+    flex-wrap: wrap;
+    margin-block: 14px;
+  }
+  .search {
+    flex: 1 1 135px;
+  }
+  select {
+    max-width: 48%;
+    font-size: 13px;
+    padding-left: 7px;
+  }
+  .modes {
+    width: 100%;
+  }
+  .modes button {
+    flex: 1;
+  }
+  .actions .buttons {
+    gap: 8px;
+  }
+  footer .buttons {
+    gap: 0;
+  }
+  .buttons button {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+  .buttons {
+    gap: 6px;
+  }
+  .legend {
+    font-size: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .shell {
+    width: calc(100% - 22px);
+  }
+  .panel,
+  .actions {
+    padding: 12px;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  .head #open {
+    padding: 7px 9px;
+  }
+  .wordmark strong {
+    font-size: 18px;
+  }
+  .wordmark svg {
+    width: 26px;
+    height: 26px;
+  }
+  .filter select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .labels {
+    font-size: 10px;
+  }
+  #chart {
+    --gap: 31px;
+  }
+  .entry,
+  .book {
+    padding-inline: 6px;
+  }
+}
+.words {
+  font-size: 14px;
+  padding: 8px 0 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.words .bar {
+  gap: 4px;
+}
+.words .buttons {
+  gap: 1px;
+}
+.words button {
+  min-height: 30px;
+  font-size: 12px;
+  padding: 4px 6px;
+}
+.words .excerpt {
+  margin: 0.35rem 0 0;
+  line-height: 1.65;
+}
+mark {
+  padding: 1px 3px;
+  background: var(--wheat);
+  color: var(--gold);
+  font: 600 13px var(--mono);
+}
+@media (max-width: 924px) {
+  .words {
+    grid-column: 1/-1;
+  }
+}
+</style>
+</head>
+<body>
+<a href="#map" class="skip" data-zh="跳至引用键对照">Skip to key map</a>
+<header><div class="shell head">
+  <div class="wordmark">
+    <svg width="36" height="36" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="9" fill="currentColor"/><path d="M8 12h3c14 0 6 18 20 18h3" stroke="#ffd79b" stroke-width="3.5"/><path d="M8 30h3c14 0 6-18 20-18h3" stroke="#9ce5d9" stroke-width="3.5"/></svg>
+    <strong>PaperTrail <em>Bridge</em></strong>
+  </div>
+  <nav>
+    <button id="lang" class="plain">中文</button>
+    <button id="guide" class="plain" data-zh="使用指南">Guide</button>
+    <button id="open" class="filled">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 16V4h6l2 2h6v10H3Z" stroke-linejoin="round"/><path d="M4 10h12"/></svg>
+      <span data-zh="选择文件">Open files</span>
+    </button>
+  </nav>
+</div></header>
+<main class="shell">
+  <section id="intro" aria-labelledby="title">
+    <div>
+      <div class="eyebrow"><span class="dot"></span><span id="context"></span></div>
+      <h1 id="title" tabindex="-1"></h1>
+      <p id="lead"></p>
+    </div>
+    <div class="health" id="health"></div>
+  </section>
+  <div class="columns">
+    <section class="panel chart" id="map" tabindex="-1" aria-labelledby="mapTitle">
+      <div class="bar">
+        <h2 id="mapTitle" data-zh="引用键对照">Citation key map</h2>
+        <div class="modes" role="group" aria-labelledby="mapTitle">
+          <button id="raw" aria-pressed="true" data-zh="直接换库">As updated</button>
+          <button id="preview" aria-pressed="false" data-zh="预览复原">Preview repair</button>
+        </div>
+      </div>
+      <div class="filter">
+        <label for="search" class="sr" data-zh="查找引用键、标题或 DOI">Find a key, title or DOI</label>
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 5 5"/></svg>
+          <input type="search" id="search" placeholder="Find a key, title or DOI" maxlength="150" autocomplete="off" spellcheck="false">
+        </div>
+        <label for="filter" class="sr" data-zh="按状态筛选">Filter by status</label>
+        <select id="filter">
+          <option value="all" data-zh="全部引用键">All keys</option>
+          <option value="reused" data-zh="指向改变">Reused keys</option>
+          <option value="missing" data-zh="键已缺失">Missing keys</option>
+          <option value="issue" data-zh="需核对">Needs review</option>
+          <option value="edits" data-zh="书目信息变化">Metadata edits</option>
+        </select>
+      </div>
+      <div id="chart" aria-labelledby="mapTitle">
+        <div class="labels"><span data-zh="原文献库">Original library</span><span id="rightLabel"></span></div>
+        <div id="paths"><div id="links"></div><div id="rows"></div></div>
+      </div>
+      <div id="empty" hidden><p data-zh="没有符合条件的引用键。">No matching keys.</p><button class="outline" id="clear" data-zh="清除筛选">Clear filters</button></div>
+      <div class="pager" id="pager">
+        <button id="previous" class="outline" data-zh="上一页">Previous</button>
+        <span id="page"></span>
+        <button id="next" class="outline" data-zh="下一页">Next</button>
+      </div>
+      <div class="legend">
+        <svg class="legendIcon" width="30" height="18" viewBox="0 0 32 18" fill="none" aria-hidden="true"><path d="M2 4c18 0 10 10 28 10" stroke="currentColor" stroke-width="2.5"/><circle fill="currentColor" cx="2" cy="4" r="2"/><circle fill="currentColor" cx="30" cy="14" r="2"/></svg>
+        <p id="legend"></p>
+      </div>
+    </section>
+    <aside class="panel proof" id="proof" aria-labelledby="focus" tabindex="-1">
+      <div class="eyebrow" data-zh="逐条核对">Citation detail</div>
+      <h2 id="focus"></h2>
+      <div id="detail"></div>
+      <button id="back" class="plain" data-zh="返回对照图">Back to key map</button>
+    </aside>
+  </div>
+  <section class="actions" aria-labelledby="result">
+    <div><h2 id="result"></h2><p id="outcome"></p></div>
+    <div class="buttons">
+      <button id="stats" class="outline" data-zh="导出统计">Save counts</button>
+      <button id="save" class="filled" data-zh="导出文献库">Export bibliography</button>
+    </div>
+  </section>
+  <details id="more"><summary data-zh="查看循环错位与元数据变化">Inspect cycles and metadata changes</summary><div id="cycles"></div></details>
+  <p id="activity" role="status" class="sr"></p>
+</main>
+<footer class="shell">
+  <span data-zh="数据仅在本页处理，关闭后不保留。">Files stay in this tab. No saved session.</span>
+  <div class="buttons">
+    <button class="plain" id="sample" data-zh="潮汐站示例">Tide station sample</button>
+    <button class="plain" id="problem" data-zh="冲突示例">Conflict sample</button>
+    <button class="plain" id="offline" data-zh="保存离线工具">Save offline app</button>
+  </div>
+</footer>
+<dialog id="files" aria-labelledby="fileTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="fileTitle" data-zh="对照两个文献库">Compare libraries</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <p data-zh="选择两份带 DOI 的 CSL JSON 导出文件，单个文件不超过 16 MiB。可添加 Pandoc JSON，只检查稿子用到的引用键。">Choose two CSL JSON exports with DOIs, up to 16 MiB each. Add a Pandoc JSON document to check just the keys used in a manuscript.</p>
+    <div class="pick"><label for="old" data-zh="1　原文献库">1　Original CSL JSON</label><input type="file" accept=".json,.csljson,application/json" id="old"></div>
+    <div class="pick"><label for="updated" data-zh="2　更新后的文献库">2　Updated CSL JSON</label><input type="file" accept=".json,.csljson,application/json" id="updated"></div>
+    <div class="pick"><label for="doc" data-zh="3　Pandoc JSON 稿件（可选）">3　Pandoc JSON document (optional)</label><input type="file" accept=".json,application/json" id="doc"></div>
+    <button id="unpick" class="plain" data-zh="移除稿件">Remove document</button>
+    <details><summary data-zh="如何转换 Markdown 或 .bib 文件">Convert Markdown or a .bib file</summary>
+      <p data-zh="在自己的电脑上用 Pandoc 转换。稿件需在执行 citeproc 前导出。">On your computer, use Pandoc to convert local files. Export the document before running citeproc.</p>
+      <pre>pandoc --sandbox -f markdown -t json paper.md -o paper.json
+pandoc --sandbox -f biblatex -t csljson library.bib -o library.json</pre>
+    </details>
+    <p id="fileError" role="alert"></p>
+    <div class="buttons end"><button id="run" class="filled" data-zh="开始对照">Compare files</button></div>
+  </div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="helpTitle" data-zh="核对更新后的文献库">Check a bibliography update</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <ol>
+      <li data-zh="点原文献库的引用键。连线指向更新后同一篇论文的位置。同一行的右侧是保留旧键时实际引用的文章。">Pick an original key. A line follows the same work into the updated library. Read straight across to see what citing the unchanged key now means.</li>
+      <li data-zh="切换到「预览复原」。用新版文献记录与原引用键组成独立文献库。原稿、旧库和新库都不会被改写。">Choose Preview repair. The proposed bibliography combines updated records with the original IDs. It leaves your manuscript and both input files untouched.</li>
+      <li data-zh="导出后把它用作这篇稿子的唯一外部文献库，再次排版核对正文和文末列表。">Use the exported bibliography as the manuscript’s only external source. Render again and inspect the in-text citations and reference list.</li>
+    </ol>
+    <h3 data-zh="何时需要人工核对">When to review</h3>
+    <p data-zh="按 CSL 的 id 键与 DOI 比较，要求标题、类型、作者等署名及年份一致。遇到缺失或重复 DOI、冲突、无法识别的字段格式会暂停导出。只核对本地文件，不鉴定论文内容或 DOI 真伪。">Checks CSL IDs against DOIs, titles, item types, credits and years. Missing or duplicate matches, conflicting records and unsupported values can block export. This local comparison cannot validate DOI registration or the claims in a paper.</p>
+    <p data-zh="稿件可来自 Pandoc 解析后的 JSON。不能处理内嵌 references、nocite、已执行 citeproc 的结果和会改写引文的过滤器。未选稿件时检查全部旧键，不估计出现次数。">Use Pandoc JSON before citeproc. Inline references, nocite and filters that change citations are outside this model. Without a document, it checks all original keys and does not estimate citation counts.</p>
+    <p data-zh="潮汐站的文章、DOI 和示例文字均为虚构。文中的引用编号只能结合对应文末列表阅读。">The tide station papers, DOIs and text are fictional. Read each reference number against the bibliography that produced it.</p>
+    <div class="buttons"><button class="outline" id="trySample" data-zh="打开示例">Load sample</button><button class="outline" id="tryConflict" data-zh="查看冲突示例">See a conflict</button></div>
+  </div>
+</dialog>
+<dialog id="export" aria-labelledby="exportTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="exportTitle" data-zh="保存独立文献库">Save a separate library</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <p id="explain"></p>
+    <p id="scopeWarning" class="warning"></p>
+    <p data-zh="只保留支持的书目字段，略去附注、附件、URL 和自定义字段。标题、署名和 DOI 仍在文件里。请勿用它覆盖文献管理器的主库。">Keeps supported bibliographic fields. Notes, attachments, URLs and custom fields are left out. Titles, credits and DOIs remain private material. Keep your master library separate.</p>
+    <p data-zh="把稿件的文献来源换成这一份，重新排版。检查使用的格式能否正确显示所有需要的字段。">Replace the manuscript’s bibliography with this file. Render the manuscript again and check that the citation style has all the fields it needs.</p>
+    <pre>pandoc paper.md --citeproc --bibliography=relinked.json -o review.html</pre>
+    <div class="buttons end"><button id="download" class="filled" data-zh="保存 relinked.json">Save relinked.json</button></div>
+  </div>
+</dialog>
+<script>
+/*
+MIT License
+
+Copyright (c) 2026 PaperTrail Bridge contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+(() => {
+"use strict";
+"use strict";
+
+/* The reader consumes plain bibliographies and Pandoc's parsed Cite nodes.
+ * It never follows bibliography paths, loads a plugin or edits prose. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.PaperKeys = factory();
+})(globalThis, function () {
+  const MAX_BYTES = 16 * 1024 * 1024,
+    MAX_RECORDS = 20000,
+    MAX_CITES = 50000;
+  const record = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  const hidden =
+    /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u;
+  const clean = (s, limit) =>
+    typeof s === "string" && s.length <= limit && s.trim().length > 0 && !hidden.test(s);
+  function stop(code, en, zh) {
+    const error = new Error(en);
+    error.code = code;
+    error.zh = zh;
+    throw error;
+  }
+  function tooLarge() {
+    stop(
+      "limit",
+      "Use files up to 16 MiB, 20,000 references and 50,000 citations. See the nesting limits in the guide.",
+      "文件上限为 16 MiB，支持 2 万条文献、5 万处引用。嵌套限制见指南。",
+    );
+  }
+  function badJSON() {
+    stop(
+      "json",
+      "Choose a valid UTF-8 JSON file with no duplicate fields or invalid characters.",
+      "请选择有效的 UTF-8 JSON 文件，要求无重复字段和无效字符。",
+    );
+  }
+  function parse(text) {
+    if (typeof text !== "string") badJSON();
+    if (text.length > MAX_BYTES || new TextEncoder().encode(text).length > MAX_BYTES) tooLarge();
+    const source = text.replace(/^\uFEFF/, "");
+    // Reject shadowed fields before JSON.parse discards earlier values. Walk
+    // quoted strings once. The real JSON parser checks syntax afterwards.
+    const stack = [];
+    let tokens = 0;
+    for (let i = 0; i < source.length; i++) {
+      const c = source[i];
+      if (c === "{" || c === "[") {
+        if (stack.length >= 96 || ++tokens > 1200000) tooLarge();
+        stack.push(c === "{" ? new Set() : null);
+      } else if (c === "}" || c === "]") {
+        if (!stack.length) badJSON();
+        stack.pop();
+      } else if (c === ",") {
+        if (++tokens > 1200000) tooLarge();
+      } else if (c === '"') {
+        const at = i;
+        while (++i < source.length && source[i] !== '"') {
+          if (source[i] === "\\") i++;
+        }
+        if (i >= source.length) badJSON();
+        let end = i + 1;
+        while (end < source.length && /\s/u.test(source[end])) end++;
+        if (source[end] !== ":") continue;
+        const set = stack.at(-1);
+        if (!set) badJSON();
+        let key;
+        try {
+          key = JSON.parse(source.slice(at, i + 1));
+        } catch {
+          badJSON();
+        }
+        if (set.has(key) || /[\ud800-\udfff]/u.test(key)) badJSON();
+        set.add(key);
+      }
+    }
+    if (stack.length) badJSON();
+    try {
+      return JSON.parse(source, (_, v) => {
+        if (typeof v === "string" && /[\ud800-\udfff]/u.test(v)) badJSON();
+        if (typeof v === "number" && (!Number.isFinite(v) || Math.abs(v) > Number.MAX_SAFE_INTEGER))
+          badJSON();
+        return v;
+      });
+    } catch {
+      badJSON();
+    }
+  }
+  function decode(bytes) {
+    if (bytes.byteLength > MAX_BYTES) tooLarge();
+    let text;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch {
+      badJSON();
+    }
+    return parse(text);
+  }
+  function key(value) {
+    if (!clean(value, 256) || /\s/u.test(value) || value === "*") {
+      stop(
+        "id",
+        "Use string citation IDs without spaces. Wildcard citations are unsupported.",
+        "请使用不含空格的字符串引用键。暂不支持通配符引用。",
+      );
+    }
+    return value;
+  }
+  function doi(value) {
+    if (typeof value !== "string" || value.length > 600) return null;
+    const x = value.trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "");
+    // Deliberately conservative. Do not equate percent escapes, URL queries,
+    // fragments, Unicode lookalikes or suffixes stripped of punctuation.
+    return x.length <= 512 && /^10\.[0-9]{4,9}\/[-._;()/:A-Za-z0-9+=,\[\]<>]+$/.test(x)
+      ? x.toLowerCase()
+      : null;
+  }
+  function title(value) {
+    return clean(value, 4096)
+      ? value.normalize("NFC").replace(/\s+/gu, " ").trim().toLowerCase()
+      : null;
+  }
+  function library(array) {
+    if (!Array.isArray(array) || !array.length)
+      stop(
+        "csl",
+        "Use a nonempty CSL JSON array from a reference manager.",
+        "请选择由文献管理工具导出的非空 CSL JSON 数组。",
+      );
+    if (array.length > MAX_RECORDS) tooLarge();
+    const byKey = new Map(),
+      byDOI = new Map();
+    for (const item of array) {
+      if (!record(item))
+        stop("record", "Each bibliography entry must be an object.", "每条文献都应是一个 JSON 对象。");
+      const id = key(item.id);
+      if (byKey.has(id))
+        stop(
+          "repeated",
+          "Two entries have the same ID. Resolve duplicate keys before comparing.",
+          "同一文献库中出现了重复引用键。请先处理重复项。",
+        );
+      const d = Object.hasOwn(item, "doi") ? null : doi(item.DOI);
+      const row = { id, doi: d, title: title(item.title), item };
+      byKey.set(id, row);
+      if (d) {
+        if (!byDOI.has(d)) byDOI.set(d, []);
+        byDOI.get(d).push(row);
+      }
+    }
+    return { byKey, byDOI };
+  }
+  function documentKeys(doc) {
+    const invalid = () =>
+      stop(
+        "document",
+        "Use Pandoc JSON made before citeproc. A Markdown file or rendered document cannot give a reliable list.",
+        "请使用执行 citeproc 之前生成的 Pandoc JSON。不能直接从 Markdown 或排版结果可靠地读取引用。",
+      );
+    if (
+      !record(doc) ||
+      !Array.isArray(doc["pandoc-api-version"]) ||
+      doc["pandoc-api-version"][0] !== 1 ||
+      !Array.isArray(doc.blocks) ||
+      !record(doc.meta)
+    )
+      invalid();
+    if (Object.hasOwn(doc.meta, "references") || Object.hasOwn(doc.meta, "nocite")) {
+      stop(
+        "inline",
+        "Inline references and nocite can change resolution. Use a single external bibliography without nocite.",
+        "内嵌文献和 nocite 会影响引用解析。请使用单一外部文献库，且不含 nocite。",
+      );
+    }
+    // A short plain-text window for local inspection. Never include it in
+    // counts, details or the new library. Rendered fallback text and source
+    // paths are ignored. Separate paragraphs and footnotes get separate runs.
+    const found = new Map(),
+      context = new Map();
+    let uses = 0,
+      groups = 0;
+    const paragraph = new Set(["Para", "Plain", "Header", "MetaInlines"]);
+    function finish(run) {
+      if (!run.marks.length) return;
+      const text = run.parts.join("");
+      for (const [group, where] of run.marks) {
+        const left = text.slice(Math.max(0, where - 124), where).replace(/^[\udc00-\udfff]/, "");
+        const right = text.slice(where + 1, where + 91).replace(/[\ud800-\udbff]$/, "");
+        const a = left
+          .split(/[.!?。！？]\s*/u)
+          .at(-1)
+          .trim();
+        const b = right.split(/[.!?。！？]/u)[0].trim();
+        context.set(group, { before: a, after: b });
+      }
+    }
+    const walk = (node, inCite = false, parent = null) => {
+      if (Array.isArray(node)) {
+        for (const part of node) walk(part, inCite, parent);
+        return;
+      }
+      if (!record(node)) return;
+      if (node.t === "Div" && node.c?.[0]?.[0] === "refs") invalid();
+      const own = paragraph.has(node.t) && !inCite;
+      const run = own ? { parts: [], marks: [], length: 0 } : parent;
+      if (run && !inCite) {
+        let s = "";
+        if (node.t === "Str" && typeof node.c === "string")
+          s = node.c.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u202a-\u202e\u2066-\u2069]/gu, " ");
+        else if (["Space", "SoftBreak", "LineBreak"].includes(node.t)) s = " ";
+        else if (["Code", "Math", "RawInline", "Image"].includes(node.t)) s = "…";
+        else if (node.t === "Cite") {
+          run.marks.push([groups + 1, run.length]);
+          s = "…";
+        }
+        if (s) {
+          run.parts.push(s);
+          run.length += s.length;
+        }
+      }
+      if (node.t === "Cite") {
+        if (
+          inCite ||
+          !Array.isArray(node.c) ||
+          node.c.length !== 2 ||
+          !Array.isArray(node.c[0]) ||
+          !node.c[0].length ||
+          !Array.isArray(node.c[1])
+        )
+          invalid();
+        groups++;
+        for (const cite of node.c[0]) {
+          if (
+            !record(cite) ||
+            !["NormalCitation", "AuthorInText", "SuppressAuthor"].includes(cite.citationMode?.t) ||
+            !Array.isArray(cite.citationPrefix) ||
+            !Array.isArray(cite.citationSuffix)
+          )
+            invalid();
+          if (++uses > MAX_CITES) tooLarge();
+          const id = key(cite.citationId);
+          if (!found.has(id)) found.set(id, []);
+          found.get(id).push(groups);
+        }
+      }
+      for (const child of Object.values(node)) walk(child, inCite || node.t === "Cite", run);
+      if (own) finish(run);
+    };
+    walk(doc.meta);
+    walk(doc.blocks);
+    if (!uses)
+      stop(
+        "empty",
+        "No Pandoc citation nodes found. Check the input format and the citations extension.",
+        "没有找到 Pandoc 引用节点，请检查输入格式及 citations 扩展。",
+      );
+    return { found, uses, groups, context, bibliography: Object.hasOwn(doc.meta, "bibliography") };
+  }
+
+  // Mirror the plain bibliographic subset used by bibliography.py. Never
+  // spread an imported object into an export. Custom fields, URLs, notes,
+  // attachment paths, markup in rich-text bodies and private tags can ride
+  // along with a manager export. The result is for the manuscript owner.
+  const types = new Set(
+    "article article-journal article-magazine article-newspaper bill book broadcast chapter classic collection dataset document entry entry-dictionary entry-encyclopedia event figure graphic hearing interview legal_case legislation manuscript map motion_picture musical_score pamphlet paper-conference patent performance periodical personal_communication post post-weblog regulation report review review-book software song speech standard thesis treaty webpage".split(
+      " ",
+    ),
+  );
+  const textFields =
+    "container-title container-title-short collection-title publisher publisher-place event-title event-place language genre ISBN ISSN title-short".split(
+      " ",
+    );
+  const numericFields = "volume issue page edition number collection-number".split(" ");
+  const roles = ["author", "editor", "translator"];
+  const nameFields = "family given literal suffix dropping-particle non-dropping-particle".split(" ");
+  const normalized = (s) => s.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+  function names(value) {
+    if (!Array.isArray(value) || !value.length || value.length > 500) return null;
+    const out = [];
+    for (const raw of value) {
+      if (!record(raw) || Object.keys(raw).some((k) => !nameFields.includes(k))) return null;
+      const author = {};
+      for (const k of nameFields) {
+        if (!Object.hasOwn(raw, k)) continue;
+        if (!clean(raw[k], 512)) return null;
+        author[k] = raw[k];
+      }
+      if (author.literal ? Object.keys(author).length !== 1 : !author.family) return null;
+      out.push(author);
+    }
+    return out;
+  }
+  function issued(x) {
+    if (!record(x) || Object.keys(x).length !== 1) return null;
+    if (clean(x.literal, 160)) return { literal: x.literal };
+    const dates = x["date-parts"];
+    if (!Array.isArray(dates) || !dates.length || dates.length > 2) return null;
+    const parts = [];
+    for (const raw of dates) {
+      if (!Array.isArray(raw) || raw.length < 1 || raw.length > 3) return null;
+      const a = raw.map((n) => (typeof n === "string" && /^[0-9]{1,4}$/.test(n) ? Number(n) : n));
+      if (!a.every(Number.isSafeInteger)) return null;
+      parts.push(a);
+      const [year, m = 1, d = 1] = a;
+      if (year < 1 || year > 9999 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const date = new Date(0);
+      date.setUTCFullYear(year, m - 1, d);
+      if (date.getUTCMonth() !== m - 1) return null;
+    }
+    return { "date-parts": parts };
+  }
+  function plain(item) {
+    if (!item?.title || !item.doi || !types.has(item.item.type)) return null;
+    const src = item.item;
+    const ref = { id: src.id, type: src.type, title: src.title, DOI: item.doi };
+    for (const field of textFields) {
+      if (!Object.hasOwn(src, field)) continue;
+      if (!clean(src[field], 4096)) return null;
+      ref[field] = src[field];
+    }
+    for (const field of numericFields) {
+      if (!Object.hasOwn(src, field)) continue;
+      if (!Number.isSafeInteger(src[field]) && !clean(src[field], 512)) return null;
+      ref[field] = src[field];
+    }
+    for (const role of roles) {
+      if (!Object.hasOwn(src, role)) continue;
+      const entries = names(src[role]);
+      if (!entries) return null;
+      ref[role] = entries;
+    }
+    if (Object.hasOwn(src, "issued")) {
+      const date = issued(src.issued);
+      if (!date) return null;
+      ref.issued = date;
+    }
+    return ref;
+  }
+  function creators(ref) {
+    return JSON.stringify(
+      roles.map((role) => ref[role]),
+      (_, v) => (typeof v === "string" ? normalized(v) : v),
+    );
+  }
+  function year(ref) {
+    if (!ref.issued) return "";
+    if (ref.issued.literal) return normalized(ref.issued.literal);
+    return ref.issued["date-parts"].map((d) => String(d[0])).join("/");
+  }
+  function issue(old, prev, options, usedDOI) {
+    if (!old) return "notInOld";
+    if (!old.doi) return "oldDOI";
+    if (usedDOI.get(old.doi) > 1) return "aliases";
+    if (options.length === 0) return "notFound";
+    if (options.length > 1) return "multiple";
+    const match = options[0];
+    if (!old.title || !match.title || old.title !== match.title) return "title";
+    if (old.item.type !== match.item.type) return "type";
+    const next = plain(match);
+    if (!prev || !next) return "format";
+    if (creators(prev) !== creators(next)) return "creator";
+    if (year(prev) !== year(next)) return "year";
+    return null;
+  }
+
+  // Follow old key -> current key for the SAME work. This exposes exchanges
+  // and longer cycles. Never run search-and-replace in mapping order.
+  function rotations(rows) {
+    const edges = new Map(
+      rows.filter((r) => !r.issue && r.id !== r.match.id).map((r) => [r.id, r.match.id]),
+    );
+    const complete = new Set(),
+      out = [];
+    for (const start of edges.keys()) {
+      if (complete.has(start)) continue;
+      const order = [],
+        at = new Map();
+      let id = start;
+      while (edges.has(id) && !complete.has(id)) {
+        if (at.has(id)) {
+          out.push(order.slice(at.get(id)));
+          break;
+        }
+        at.set(id, order.length);
+        order.push(id);
+        id = edges.get(id);
+      }
+      for (const x of order) complete.add(x);
+    }
+    return out;
+  }
+  function audit(original, updated, doc) {
+    const a = library(original),
+      b = library(updated);
+    const { found, uses, groups, bibliography, context } =
+      doc === undefined
+        ? {
+            found: new Map(original.map((item) => [item.id, []])),
+            uses: null,
+            groups: null,
+            bibliography: false,
+          }
+        : documentKeys(doc);
+    const usedDOI = new Map(),
+      rows = [];
+    for (const id of found.keys()) {
+      const d = a.byKey.get(id)?.doi;
+      if (d) usedDOI.set(d, (usedDOI.get(d) || 0) + 1);
+    }
+    const result = {
+      scope: uses === null ? "library" : "document",
+      original: original.length,
+      updated: updated.length,
+      keys: found.size,
+      citations: uses,
+      groups,
+      bibliography,
+      missing: 0,
+      reused: 0,
+      sameDOI: 0,
+      unknown: 0,
+      misdirected: uses === null ? null : 0,
+      missingUses: uses === null ? null : 0,
+      review: 0,
+      reviewUses: uses === null ? null : 0,
+      relinked: 0,
+      omittedFields: 0,
+      metadataEdits: 0,
+      alignedAliases: 0,
+    };
+    const refs = [];
+    for (const [id, places] of found) {
+      const old = a.byKey.get(id);
+      const current = b.byKey.get(id);
+      const status = !current
+        ? "missing"
+        : !old?.doi || !current.doi
+          ? "unknown"
+          : old.doi === current.doi
+            ? "sameDOI"
+            : "reused";
+      result[status]++;
+      if (uses !== null && status === "reused") result.misdirected += places.length;
+      if (uses !== null && status === "missing") result.missingUses += places.length;
+      const matches = old?.doi ? (b.byDOI.get(old.doi) ?? []) : [];
+      const match = matches.length === 1 ? matches[0] : null;
+      const previous = plain(old);
+      const problem = issue(old, previous, matches, usedDOI);
+      let edits = [];
+      if (problem) {
+        result.review++;
+        if (uses !== null) result.reviewUses += places.length;
+      } else {
+        if (id !== match.id) result.relinked++;
+        const ref = plain(match);
+        ref.id = id;
+        edits = [...new Set([...Object.keys(previous), ...Object.keys(ref)])].filter(
+          (k) => JSON.stringify(previous[k]) !== JSON.stringify(ref[k]),
+        );
+        // Pandoc resolves CSL id, even when a manager emits a different
+        // citation-key. Never use such an alias as a second matching key.
+        if (Object.hasOwn(match.item, "citation-key")) {
+          ref["citation-key"] = id;
+          if (match.item["citation-key"] !== id) result.alignedAliases++;
+        }
+        refs.push(ref);
+        result.omittedFields += Object.keys(match.item).length - Object.keys(ref).length;
+        if (edits.length) result.metadataEdits++;
+      }
+      rows.push({
+        id,
+        places,
+        status,
+        old,
+        current,
+        match,
+        alternatives: matches.length,
+        issue: problem,
+        edits,
+      });
+    }
+    const cycles = rotations(rows);
+    result.cycles = cycles.length;
+    result.cycleKeys = cycles.reduce((n, group) => n + group.length, 0);
+    result.status = result.review ? "review" : result.relinked ? "relink" : "clear";
+    return { summary: result, rows, cycles, context, refs: result.review ? null : refs };
+  }
+  function details(result) {
+    const short = (row) =>
+      row ? { id: row.id, doi: row.doi, title: row.title ? row.item.title : null } : null;
+    return {
+      schema: "papertrail.keys.details.v1",
+      summary: result.summary,
+      cycles: result.cycles,
+      rows: result.rows.map(
+        ({ id, places, status, old, current, match, alternatives, issue, edits }) => ({
+          id,
+          places,
+          status,
+          old: short(old),
+          current: short(current),
+          match: short(match),
+          alternatives,
+          issue,
+          edits,
+        }),
+      ),
+    };
+  }
+  function counts(result) {
+    return { schema: "papertrail.keys.counts.v1", ...result.summary };
+  }
+  function bibliography(result) {
+    if (!result.refs)
+      stop(
+        "review",
+        "Resolve all review items before exporting a bibliography.",
+        "请处理全部待核对项后再导出文献库。",
+      );
+    const text = JSON.stringify(result.refs, null, 2) + "\n";
+    if (new TextEncoder().encode(text).length > MAX_BYTES) tooLarge();
+    return text;
+  }
+  return { MAX_BYTES, parse, decode, doi, library, documentKeys, audit, counts, details, bibliography };
+});
+
+const examples = {"original":[{"id":"lin24a","title":"Wind sensors on the pier","DOI":"10.0000/tide.wind","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"1–10"},{"id":"lin24b","title":"A night record of wave intervals","DOI":"10.0000/tide.waves","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"11–20"},{"id":"lin24c","title":"Measuring low-tide sand drift","DOI":"10.0000/tide.sand","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"21–32"},{"id":"reed21","title":"Clock checks at the tide station","DOI":"10.0000/tide.clock","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Reed","given":"Eva"}],"issued":{"date-parts":[[2021]]},"volume":"1","page":"1–4"}],"updated":[{"id":"lin24a","title":"A night record of wave intervals","DOI":"10.0000/tide.waves","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"11–20"},{"id":"lin24b","title":"Measuring low-tide sand drift","DOI":"10.0000/tide.sand","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"21–32"},{"id":"lin24c","title":"Wind sensors on the pier","DOI":"10.0000/tide.wind","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"1–10"},{"id":"reed21","title":"Clock checks at the tide station","DOI":"10.0000/tide.clock","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Reed","given":"Eva"}],"issued":{"date-parts":[[2021]]},"volume":"1","page":"1–4"}],"manuscript":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["at-the-tide-station",[],[]],[{"t":"Str","c":"At"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Str","c":"station"}]]},{"t":"Para","c":[{"t":"Str","c":"Wind"},{"t":"Space"},{"t":"Str","c":"sensors"},{"t":"Space"},{"t":"Str","c":"stayed"},{"t":"Space"},{"t":"Str","c":"on"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"pier"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."},{"t":"SoftBreak"},{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"timed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"swells"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"night"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"."},{"t":"SoftBreak"},{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"sand"},{"t":"Space"},{"t":"Str","c":"survey"},{"t":"Space"},{"t":"Str","c":"ran"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"low"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24c]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"Compare"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"instruments"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[{"t":"Str","c":"see"}],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0},{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 19"}],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[see"},{"t":"Space"},{"t":"Str","c":"@lin24a;"},{"t":"Space"},{"t":"Str","c":"-@lin24b,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"19]"}]]},{"t":"Str","c":"."},{"t":"Note","c":[{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"clock"},{"t":"Space"},{"t":"Str","c":"was"},{"t":"Space"},{"t":"Str","c":"checked"},{"t":"Space"},{"t":"Str","c":"separately"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":5,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"."}]}]}]},{"t":"Para","c":[{"t":"Str","c":"A"},{"t":"Space"},{"t":"Str","c":"citation"},{"t":"Space"},{"t":"Str","c":"inside"},{"t":"Space"},{"t":"Str","c":"code,"},{"t":"Space"},{"t":"Str","c":"such"},{"t":"Space"},{"t":"Str","c":"as"},{"t":"Space"},{"t":"Code","c":[["",[],[]],"[@ignore-me]"]},{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"is"},{"t":"Space"},{"t":"Str","c":"not"},{"t":"Space"},{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"source."}]}]}};
+"use strict";
+
+// Save the pristine application before binding any controls or reading files.
+// The app copy contains only the built-in tide station records.
+const appCopy = "<!doctype html>\n" + document.documentElement.outerHTML + "\n";
+const K = globalThis.PaperKeys;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls = "", text = "") => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  node.textContent = text;
+  return node;
+};
+const originals = [...document.querySelectorAll("[data-zh]")].map((n) => [n, n.textContent]);
+const hash = location.hash;
+let zh =
+  hash.endsWith("-zh") ||
+  hash === "#zh" ||
+  (!hash && navigator.language.toLowerCase().startsWith("zh"));
+const t = (a, b) => (zh ? b : a);
+const size = 6;
+let report,
+  mode = "sample",
+  preview = false,
+  selected = "",
+  page = 0,
+  shown = [],
+  criteria = [],
+  runID = 0,
+  frame = 0;
+let index = [],
+  contextKey = "",
+  contextIndex = 0,
+  showWords = false;
+const words = {
+  notInOld: [
+    "This ID is absent from the original library. Check the original export.",
+    "原文献库没有这个引用键，请确认原始导出文件。",
+  ],
+  oldDOI: [
+    "The old record needs a single supported DOI in the DOI field.",
+    "请在旧记录的 DOI 字段中提供唯一且受支持的 DOI。",
+  ],
+  aliases: [
+    "Multiple selected IDs share the same old DOI. Check for aliases before merging.",
+    "选中的多个旧键拥有相同 DOI。请先核对别名和重复项。",
+  ],
+  notFound: [
+    "No updated record has the original DOI. Look for a missing or malformed entry.",
+    "在更新库中找不到原 DOI。请检查是否漏掉记录或格式不符。",
+  ],
+  multiple: [
+    "Several new records share the original DOI. Reconcile them in the updated library.",
+    "更新后的多个记录拥有同一个原 DOI。请在更新库中处理重复项。",
+  ],
+  title: [
+    "The DOI matches but the title differs or is absent. Check both records.",
+    "DOI 一致，标题不同或有缺失。请核对两份记录。",
+  ],
+  type: [
+    "The item type changed. Verify the edition before relinking.",
+    "文献类型有变化，请先确认版本。",
+  ],
+  format: [
+    "A name, date, type or other field is outside the supported CSL subset.",
+    "姓名、日期、类型或其他字段格式不受支持。",
+  ],
+  creator: [
+    "The author, editor or translator list changed. Verify the credits first.",
+    "作者、编辑或译者信息变化，请先核对署名。",
+  ],
+  year: [
+    "The publication year changed. Check the edition and year.",
+    "出版年份改变，请确认版本和年份。",
+  ],
+};
+const labels = {
+  reused: ["Other DOI", "不同 DOI"],
+  missing: ["Missing", "缺失"],
+  sameDOI: ["Same DOI", "同一 DOI"],
+  unknown: ["Unknown", "不明"],
+};
+function updateLocale() {
+  document.documentElement.lang = t("en", "zh-CN");
+  document.title = "PaperTrail Bridge · " + t("Citation key review", "核对引用键");
+  for (const [node, text] of originals) node.textContent = t(text, node.dataset.zh);
+  $("lang").textContent = t("中文", "English");
+  $("search").placeholder = t("Key, title or DOI", "查找键、标题或 DOI");
+}
+function announce(s) {
+  $("activity").textContent = s;
+}
+function save(name, type, body) {
+  const url = URL.createObjectURL(new Blob([body], { type }));
+  const link = el("a");
+  link.download = name;
+  link.href = url;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+  announce(t("Prepared ", "已准备 ") + name);
+}
+function reset() {
+  page = 0;
+  selected = "";
+  $("search").value = "";
+  $("filter").value = "all";
+}
+function load(next, kind) {
+  report = next;
+  mode = kind;
+  contextKey = "";
+  contextIndex = 0;
+  showWords = kind !== "files";
+  preview = false;
+  $("more").open = false;
+  reset();
+  index = report.rows.map((row) => ({
+    row,
+    terms: [
+      row.id,
+      ...[row.old, row.current, row.match].flatMap((x) => (x ? [x.id, x.doi, x.item.title] : [])),
+    ]
+      .filter((x) => typeof x === "string" && x.length <= 4096)
+      .join(" ")
+      .normalize("NFC")
+      .toLowerCase(),
+  }));
+  render(true);
+}
+function demo(conflict, focus = true) {
+  runID++;
+  const updated = JSON.parse(JSON.stringify(examples.updated));
+  if (conflict) {
+    updated.push({ ...updated[2], id: "lin24d" });
+    updated[1].title = "Measuring sand drift after dark";
+  }
+  load(K.audit(examples.original, updated, examples.manuscript), conflict ? "conflict" : "sample");
+  if (focus) $("title").focus();
+}
+function intro() {
+  const s = report.summary;
+  $("context").textContent =
+    mode === "sample"
+      ? t("Tide station · Sample", "潮汐站 · 示例")
+      : mode === "conflict"
+        ? t("Tide station · Conflict sample", "潮汐站 · 冲突示例")
+        : s.scope === "document"
+          ? t("Your files · Pandoc citations", "本地文件 · Pandoc 引用")
+          : t("Your files · All original keys", "本地文件 · 全部旧键");
+  const n = s.misdirected ?? s.reused;
+  const first = el("strong", "", String(n));
+  const doc = s.scope === "document";
+  if (n) {
+    const plural = n !== 1;
+    const noun = doc
+      ? t(plural ? " citations" : " citation", " 处引用")
+      : t(plural ? " keys" : " key", " 个键");
+    $("title").replaceChildren(
+      first,
+      noun,
+      t(plural ? " point to different papers" : " points to a different paper", "换了出处"),
+    );
+  } else if (s.review) {
+    $("title").replaceChildren(
+      el("strong", "", String(s.review)),
+      t(s.review === 1 ? " key needs review" : " keys need review", " 个键需要核对"),
+    );
+  } else if (s.relinked) {
+    $("title").textContent = t("Original keys can be restored", "可以恢复原引用键");
+  } else {
+    $("title").textContent = t("Every checked DOI still matches", "核对的 DOI 均一致");
+  }
+  const used = doc
+    ? t(
+        s.citations +
+          (s.citations === 1 ? " citation" : " citations") +
+          " across " +
+          s.keys +
+          (s.keys === 1 ? " key. " : " keys. "),
+        "共 " + s.citations + " 处引用，使用 " + s.keys + " 个键。",
+      )
+    : t(s.keys + (s.keys === 1 ? " original ID. " : " original IDs. "), "共 " + s.keys + " 个旧键。");
+  const action = s.missing
+    ? t("Some keys no longer resolve.", "部分旧键已缺失。")
+    : s.review
+      ? t("Resolve the highlighted records before export.", "请先核对冲突记录。")
+      : t("Every key still resolves.", "所有引用键都能找到文献。");
+  $("lead").textContent = used + action;
+  const area = $("health");
+  area.replaceChildren();
+  for (const [key, value, text] of [
+    ["reused", s.reused, t("Reused keys", "指向改变")],
+    ["missing", s.missing, t("Missing", "键已缺失")],
+    ["issue", s.review, t("To review", "待核对")],
+  ]) {
+    const b = el("button", value ? "attention" : "");
+    b.dataset.filter = key;
+    const label = el("span", "", text);
+    b.append(el("b", "", String(value)), label);
+    b.setAttribute("aria-pressed", String($("filter").value === key));
+    b.addEventListener("click", () => {
+      $("filter").value = $("filter").value === key ? "all" : key;
+      $("search").value = "";
+      page = 0;
+      filterRows(true);
+      if (matchMedia("(max-width:924px)").matches) $("map").scrollIntoView({ block: "nearest" });
+    });
+    area.append(b);
+  }
+}
+function refreshButtons() {
+  for (const node of $("health").querySelectorAll("button"))
+    node.setAttribute("aria-pressed", String($("filter").value === node.dataset.filter));
+  $("raw").setAttribute("aria-pressed", String(!preview));
+  $("preview").setAttribute("aria-pressed", String(preview));
+  $("preview").disabled = !report.refs;
+  $("save").disabled = !report.refs;
+  $("rightLabel").textContent = preview
+    ? t("Repaired library", "复原后的文献库")
+    : t("Updated library", "更新后的文献库");
+  $("legend").textContent = preview
+    ? t(
+        "Preview only. Each checked paper is back under its original key.",
+        "仅预览。每篇核对过的论文都回到原来的键。",
+      )
+    : t(
+        "Lines follow the same paper. Read straight across to check what an unchanged key now cites.",
+        "连线追踪同一篇论文。横向看同一行，可对照原键在新库中引用了什么。",
+      );
+}
+function filterRows(fresh = false) {
+  const q = $("search").value.trim().normalize("NFC").toLowerCase();
+  const scope = $("filter").value;
+  criteria = index
+    .filter(
+      ({ row, terms }) =>
+        (!q || terms.includes(q)) &&
+        (scope === "all" ||
+          row.status === scope ||
+          (scope === "issue" && row.issue) ||
+          (scope === "edits" && row.edits.length)),
+    )
+    .map((x) => x.row);
+  page = Math.max(0, Math.min(page, Math.ceil(criteria.length / size) - 1));
+  shown = criteria.slice(page * size, page * size + size);
+  if (fresh || !shown.some((r) => r.id === selected)) {
+    selected =
+      (shown.find((r) => r.issue) || shown.find((r) => r.status !== "sameDOI") || shown[0])?.id || "";
+  }
+  refreshButtons();
+  chart();
+  const range = criteria.length
+    ? page * size + 1 + "–" + (page * size + shown.length) + " / " + criteria.length
+    : "0";
+  $("page").textContent = range;
+  $("previous").disabled = page === 0;
+  $("next").disabled = (page + 1) * size >= criteria.length;
+  $("pager").hidden = criteria.length <= size;
+  $("empty").hidden = !!shown.length;
+  $("chart").hidden = !shown.length;
+  announce(t("Matching keys ", "匹配的引用键 ") + range);
+}
+function cardTitle(item) {
+  return item?.title
+    ? item.item.title
+    : item
+      ? t("Title unavailable", "标题不可用")
+      : t("No matching record", "没有相应记录");
+}
+function pair(row, active) {
+  const left = row.id === selected;
+  const dest = preview ? row.match : row.current;
+  const right = active && !active.issue && (preview ? left : active.match.id === row.id);
+  const changed = left && !preview && (row.status !== "sameDOI" || row.issue);
+  const wrap = el("div", "pair");
+  const entry = el("button", "entry");
+  const book = el("div", "book" + (right ? " match" : changed ? " changed" : ""));
+  entry.setAttribute("aria-pressed", String(left));
+  entry.setAttribute("aria-controls", "proof");
+  const meta = el("span", "keyline");
+  meta.append(el("span", "key", row.id));
+  const count =
+    report.summary.citations !== null
+      ? t(row.places.length + (row.places.length === 1 ? " use" : " uses"), row.places.length + " 处")
+      : t("Source", "原文献");
+  meta.append(
+    el("span", "mentions" + (row.issue ? " issue" : ""), row.issue ? t("Review", "需核对") : count),
+  );
+  entry.append(meta, el("span", "title", cardTitle(row.old)));
+  entry.addEventListener("click", () => {
+    selected = row.id;
+    chart();
+    const button = $("rows").querySelector('[aria-pressed="true"]');
+    if (matchMedia("(max-width:924px)").matches) {
+      $("proof").focus({ preventScroll: true });
+      $("proof").scrollIntoView({ block: "nearest" });
+    } else {
+      button?.focus({ preventScroll: true });
+    }
+    announce(t("Selected ", "已选 ") + selected);
+  });
+  const next = el("span", "keyline");
+  const label = preview
+    ? t("Checked", "已核对")
+    : row.issue
+      ? t("Review", "需核对")
+      : right && !left
+        ? t("Same paper", "原论文")
+        : t(...labels[row.status]);
+  next.append(el("span", "key", row.id), el("span", "bookState", label));
+  book.append(next, el("span", "title", cardTitle(dest)));
+  wrap.append(entry, book);
+  return wrap;
+}
+function chart() {
+  const current = shown.find((row) => row.id === selected);
+  $("rows").replaceChildren(...shown.map((row) => pair(row, current)));
+  inspect(current);
+  redraw();
+}
+function svg(tag, attributes) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  return node;
+}
+function redraw() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(draw);
+}
+function draw() {
+  const holder = $("links");
+  holder.replaceChildren();
+  const bbox = holder.getBoundingClientRect();
+  if (!bbox.width || !bbox.height) return;
+  const paths = svg("svg", { viewBox: "0 0 " + bbox.width + " " + bbox.height, "aria-hidden": "true" });
+  const elements = [...$("rows").children];
+  for (const row of [...shown].sort((a, b) => Number(a.id === selected) - Number(b.id === selected))) {
+    if (row.issue) continue;
+    const dest = shown.findIndex((x) => x.id === (preview ? row.id : row.match.id));
+    if (dest < 0) continue;
+    const left = elements[shown.indexOf(row)].firstElementChild.getBoundingClientRect();
+    const right = elements[dest].lastElementChild.getBoundingClientRect();
+    const x = left.right - bbox.left + 2,
+      y = left.top - bbox.top + left.height / 2;
+    const end = right.left - bbox.left - 2,
+      target = right.top - bbox.top + right.height / 2;
+    const dist = (end - x) * 0.58;
+    const d =
+      "M " +
+      x +
+      " " +
+      y +
+      " C " +
+      (x + dist) +
+      " " +
+      y +
+      " " +
+      (end - dist) +
+      " " +
+      target +
+      " " +
+      end +
+      " " +
+      target;
+    const cls = row.id === selected ? "selected" : y === target ? "quiet" : "other";
+    paths.append(svg("path", { d, class: cls }));
+    for (const [cx, cy] of [
+      [x, y],
+      [end, target],
+    ])
+      paths.append(svg("circle", { class: cls, cx, cy, r: cls === "selected" ? 4.5 : 3.8 }));
+  }
+  holder.append(paths);
+}
+
+function evidence(label, item, kind = "") {
+  const box = el("section", "evidence " + kind);
+  box.append(el("h3", "tiny", label), el("p", "", cardTitle(item)));
+  if (item?.doi) box.append(el("code", "", item.doi));
+  return box;
+}
+function localWords(row) {
+  if (contextKey !== row.id) {
+    contextIndex = 0;
+    contextKey = row.id;
+  }
+  const groups = [...new Set(row.places)].filter((g) => {
+    const item = report.context?.get(g);
+    return item && (item.before || item.after);
+  });
+  if (!groups.length) return;
+  const words = el("div", "words");
+  $("detail").append(words);
+  function show() {
+    const group = groups[contextIndex];
+    const bar = el("div", "bar");
+    const title = el("span", "tiny", t("Group ", "引用组 ") + group);
+    bar.append(title);
+    const buttons = el("div", "buttons");
+    const toggle = el(
+      "button",
+      "plain",
+      showWords ? t("Hide words", "隐藏原文") : t("Show nearby words", "查看上下文"),
+    );
+    toggle.setAttribute("aria-expanded", String(showWords));
+    toggle.addEventListener("click", () => {
+      showWords = !showWords;
+      show();
+      words.querySelector("button").focus({ preventScroll: true });
+    });
+    buttons.append(toggle);
+    if (showWords && groups.length > 1) {
+      const jump = el("button", "plain", t("Next", "下一组"));
+      jump.addEventListener("click", () => {
+        contextIndex = (contextIndex + 1) % groups.length;
+        show();
+        words.querySelector("button:last-child").focus({ preventScroll: true });
+        announce(t("Group ", "引用组 ") + groups[contextIndex]);
+      });
+      buttons.append(jump);
+    }
+    bar.append(buttons);
+    words.replaceChildren(bar);
+    if (showWords) {
+      const ctx = report.context.get(group);
+      const line = el("p", "excerpt");
+      line.append(ctx.before + " ", el("mark", "", "@" + row.id), " " + ctx.after);
+      words.append(line);
+    }
+  }
+  show();
+}
+function inspect(row) {
+  const panel = $("detail");
+  panel.replaceChildren();
+  if (!row) {
+    $("focus").textContent = t("No key selected", "没有选中的键");
+    panel.append(
+      el("p", "meta", t("Change the filter or search text to see records.", "请调整筛选或搜索内容。")),
+    );
+    return;
+  }
+  $("focus").textContent = row.id;
+  const places = row.places.slice(0, 8).join(t(", ", "、")) + (row.places.length > 8 ? "…" : "");
+  const msg = row.places.length
+    ? t((row.places.length === 1 ? "Citation group " : "Citation groups ") + places, "引用组 " + places)
+    : t("Original library key", "原文献库中的键");
+  panel.append(el("p", "meta", msg), evidence(t("Original paper", "原来引用的论文"), row.old));
+  const restored = preview && row.match;
+  const diff = row.status !== "sameDOI";
+  const now = restored ? t("After repair", "复原后") : t("Same key after update", "换库后沿用原键");
+  panel.append(
+    evidence(
+      now,
+      restored ? row.match : row.current,
+      restored ? "right" : row.issue || diff ? "wrong" : "right",
+    ),
+  );
+  const tip = el("div", "tip" + (row.issue ? " warning" : ""));
+  if (row.issue) {
+    tip.append(el("b", "", t("Review needed. ", "请核对。")), t(...words[row.issue]));
+    if (row.alternatives > 1) tip.append(t(" Matches found: ", " 找到的记录数为 ") + row.alternatives);
+    if (row.match && row.match.id !== row.id) {
+      panel.append(evidence(t("Candidate · ", "候选键 · ") + row.match.id, row.match));
+    }
+  } else if (row.match.id !== row.id) {
+    tip.append(
+      t("The original paper now uses ", "原论文现在使用 "),
+      el("b", "", row.match.id),
+      t(". The separate library gives it back ", "。独立文献库将为这篇论文恢复 "),
+      el("b", "", row.id),
+      t(".", "。"),
+    );
+  } else {
+    tip.append(
+      el("b", "", t("Key and DOI agree. ", "引用键与 DOI 一致。")),
+      t("No reassignment needed.", "无需复原这个键。"),
+    );
+  }
+  panel.append(tip);
+  localWords(row);
+  if (row.edits.length)
+    panel.append(el("p", "extra", t("Metadata edits · ", "书目字段变化 · ") + row.edits.join(", ")));
+  if (report.summary.scope === "document" && row.places.length > 8) {
+    panel.append(el("p", "extra", t("Total occurrences · ", "总出现次数 · ") + row.places.length));
+  }
+}
+function outcome() {
+  const s = report.summary;
+  $("result").textContent = s.review
+    ? t("Review needed before export", "导出之前需要核对")
+    : s.relinked
+      ? t("Restore the original keys", "复原原稿中的引用键")
+      : t("Bibliography ready for review", "文献库已准备好");
+  $("outcome").textContent = s.review
+    ? t("Check conflicting records, then import the files again.", "核对冲突记录后，请重新导入文件。")
+    : t(
+        "Save " +
+          s.keys +
+          (s.keys === 1 ? " record" : " records") +
+          " in a separate CSL file. Your manuscript stays unchanged.",
+        "用 " + s.keys + " 条记录生成独立的 CSL 文件，原稿保持不变。",
+      );
+  const list = $("cycles");
+  const fmt = (n) => n.toLocaleString(zh ? "zh-CN" : "en-US");
+  list.replaceChildren(
+    el(
+      "p",
+      "",
+      t(
+        "Old ID → new ID for the same paper. Complete cycles in this selection: ",
+        "同一论文的旧键 → 新键。选取范围内完整的循环共有 ",
+      ) +
+        fmt(s.cycles) +
+        t(".", " 组。"),
+    ),
+  );
+  for (const c of report.cycles.slice(0, 12)) {
+    const trail = c
+      .slice(0, 12)
+      .concat(c.length > 12 ? "…" : c[0])
+      .join(" → ");
+    list.append(el("code", "", trail));
+  }
+  if (s.cycles > 12)
+    list.append(el("p", "", t("Showing the first 12 cycles.", "仅展示前 12 组循环。")));
+  list.append(
+    el(
+      "p",
+      "",
+      t(
+        fmt(s.metadataEdits) +
+          " matched records have field changes. " +
+          fmt(s.alignedAliases) +
+          " manager aliases aligned with CSL IDs. " +
+          fmt(s.omittedFields) +
+          " extra fields omitted.",
+        fmt(s.metadataEdits) +
+          " 条匹配记录的书目字段有变化，" +
+          fmt(s.alignedAliases) +
+          " 个别名将与 CSL 引用键对齐，略去 " +
+          fmt(s.omittedFields) +
+          " 个额外字段。",
+      ),
+    ),
+  );
+  list.append(
+    el(
+      "p",
+      "",
+      t(
+        "Counts refer to the original comparison. A DOI match cannot verify a claim.",
+        "统计基于复原前的比较。即使 DOI 匹配，也不能证明论点正确。",
+      ),
+    ),
+  );
+}
+function render(fresh = false) {
+  intro();
+  filterRows(fresh);
+  outcome();
+}
+function selectedFiles() {
+  return ["old", "updated", "doc"].map((k) => $(k).files?.[0]);
+}
+const tooBig = (t) => t && t.size > K.MAX_BYTES;
+function invalidate() {
+  runID++;
+  $("run").disabled = false;
+  $("fileError").textContent = "";
+  $("unpick").hidden = !$("doc").files.length;
+}
+async function compare() {
+  const [a, b, doc] = selectedFiles();
+  if (!a || !b) {
+    $("fileError").textContent = t(
+      "Select both CSL JSON libraries first.",
+      "请先选择原文献库和更新后的文献库。",
+    );
+    return;
+  }
+  if ([a, b, doc].some(tooBig)) {
+    $("fileError").textContent = t("Each input must be at most 16 MiB.", "单个文件不能超过 16 MiB。");
+    return;
+  }
+  const job = ++runID;
+  $("run").disabled = true;
+  $("fileError").textContent = t("Reading files…", "正在读取文件…");
+  const values = [];
+  let stage = 0;
+  try {
+    for (const f of [a, b, doc]) {
+      stage++;
+      if (!f) continue;
+      const bytes = await f.arrayBuffer();
+      if (job !== runID || !$("files").open) return;
+      const value = K.decode(bytes);
+      if (stage < 3) K.library(value);
+      values.push(value);
+    }
+    stage = doc ? 3 : 0;
+    const audit = K.audit(...values);
+    if (job !== runID || !$("files").open) return;
+    $("files").close();
+    load(audit, "files");
+    $("title").focus();
+  } catch (e) {
+    if (job !== runID || !$("files").open) return;
+    const label = [
+      "",
+      t("Original", "原文献库"),
+      t("Updated", "更新后的文献库"),
+      t("Document", "稿件"),
+    ][stage];
+    $("fileError").textContent =
+      (label ? label + " · " : "") +
+      (e.zh
+        ? t(e.message, e.zh)
+        : t(
+            "Could not read this file. Check the export and try again.",
+            "无法读取文件。请检查导出内容并重试。",
+          ));
+  } finally {
+    if (job === runID) $("run").disabled = false;
+  }
+}
+$("lang").addEventListener("click", () => {
+  zh = !zh;
+  updateLocale();
+  render();
+});
+$("preview").addEventListener("click", () => {
+  if (report.refs) {
+    preview = true;
+    filterRows();
+    announce(t("Showing the repair preview.", "正在预览复原结果。"));
+  }
+});
+$("raw").addEventListener("click", () => {
+  preview = false;
+  filterRows();
+  announce(t("Showing the updated library.", "正在显示更新后的文献库。"));
+});
+$("search").addEventListener("input", () => {
+  page = 0;
+  filterRows(true);
+});
+$("filter").addEventListener("change", () => {
+  page = 0;
+  filterRows(true);
+});
+$("previous").addEventListener("click", () => {
+  page--;
+  filterRows(true);
+});
+$("next").addEventListener("click", () => {
+  page++;
+  filterRows(true);
+});
+$("clear").addEventListener("click", () => {
+  reset();
+  filterRows(true);
+  $("search").focus();
+});
+$("back").addEventListener("click", () =>
+  ($("rows").querySelector('[aria-pressed="true"]') || $("search")).focus(),
+);
+$("sample").addEventListener("click", () => demo(false));
+$("problem").addEventListener("click", () => demo(true));
+$("trySample").addEventListener("click", () => {
+  $("help").close();
+  demo(false);
+});
+$("tryConflict").addEventListener("click", () => {
+  $("help").close();
+  demo(true);
+});
+for (const btn of document.querySelectorAll(".close"))
+  btn.addEventListener("click", () => btn.closest("dialog").close());
+$("guide").addEventListener("click", () => $("help").showModal());
+$("open").addEventListener("click", () => {
+  invalidate();
+  $("files").showModal();
+});
+$("unpick").addEventListener("click", () => {
+  $("doc").value = "";
+  invalidate();
+  $("doc").focus();
+});
+for (const id of ["old", "updated", "doc"]) $(id).addEventListener("change", invalidate);
+$("files").addEventListener("close", () => {
+  runID++;
+  for (const id of ["old", "updated", "doc"]) $(id).value = "";
+  invalidate();
+});
+$("run").addEventListener("click", compare);
+$("stats").addEventListener("click", () =>
+  save("papertrail-counts.json", "application/json", JSON.stringify(K.counts(report), null, 2) + "\n"),
+);
+$("offline").addEventListener("click", () =>
+  save("papertrail-bridge.html", "text/html;charset=utf-8", appCopy),
+);
+$("save").addEventListener("click", () => {
+  if (!report.refs) return;
+  const s = report.summary;
+  $("explain").textContent = t(
+    s.keys +
+      " records · " +
+      s.relinked +
+      " IDs restored · " +
+      s.metadataEdits +
+      " updated records · " +
+      s.alignedAliases +
+      " aliases aligned · " +
+      s.omittedFields +
+      " fields omitted.",
+    s.keys +
+      " 条记录，复原 " +
+      s.relinked +
+      " 个引用键。" +
+      s.metadataEdits +
+      " 条书目信息有变化，对齐 " +
+      s.alignedAliases +
+      " 个别名，略去 " +
+      s.omittedFields +
+      " 个字段。",
+  );
+  $("scopeWarning").textContent = s.bibliography
+    ? t(
+        "Your document already specifies a bibliography. Replace that setting. Do not append a second file.",
+        "检测到稿件已有文献库设置。请替换这项设置，避免同时加载两份库。",
+      )
+    : s.scope === "document"
+      ? t(
+          "Only the keys used in this document will be saved, including keys outside the current filter.",
+          "仅保存稿件实际使用的键，包含筛选后未显示的键。",
+        )
+      : t(
+          "This includes all original keys, even those hidden by the current filter.",
+          "会保存所有旧键，也包含筛选后未显示的键。",
+        );
+  $("export").showModal();
+});
+$("download").addEventListener("click", () => {
+  try {
+    save("relinked.json", "application/json", K.bibliography(report));
+    $("export").close();
+  } catch (e) {
+    $("scopeWarning").textContent = e.zh
+      ? t(e.message, e.zh)
+      : t("Could not prepare the download.", "无法准备下载。");
+  }
+});
+window.addEventListener("resize", redraw);
+new ResizeObserver(redraw).observe($("paths"));
+updateLocale();
+demo(hash === "#conflict" || hash === "#conflict-zh", false);
+
+})();
+</script>
+</body>
+</html>
