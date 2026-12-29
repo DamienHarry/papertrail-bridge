@@ -23,6 +23,33 @@ A quote match verifies text against the supplied excerpt with Duet's whitespace 
 
 Run `python3 -m unittest -v` to test the adapter. [MIT](LICENSE). Neither upstream implementation is bundled.
 
+## Compare a draft and its peer critique
+
+```sh
+python3 bridge.py example-review.json --both --counts-only --check
+python3 bridge.py example-review.json paired-review --both
+python3 ../duet-evidence/duet.py paired-review/packet.json --inventory paired-review/inventory.json --replay paired-review/replay.json --counts-only --check
+```
+
+The first command writes no files. It compares the DeepSeek draft with
+the Kimi critique and vice versa. The first pair shares one source ID in
+this fixture. Two IDs appear in the draft alone. A repeated citation within
+one answer counts once. Mentioning the same source does not imply agreement.
+
+The second command writes a fresh directory. Alongside the draft replay,
+`critique.json` contains the critiques. The inventory adds
+`critique_citations` and `comparison`. With no excerpts, the inventory is
+still the only file. The third command uses the current
+[Duet Evidence](https://github.com/DamienHarry/duet-evidence) checkout to
+distinguish unknown IDs from metadata-only IDs and check direct quotes.
+
+`--check` exits 1 for any requested answer with an unknown ID, a metadata-only
+citation or no cited excerpt. Results are still produced. Malformed input,
+duplicate keys, a conflicting metadata-only record, files over 16 MB or an
+existing destination exit 2. By default a successful conversion exits 0.
+`--counts-only` omits prose, IDs, titles, DOIs and fingerprints. Review the
+remaining aggregate counts before sharing them.
+
 ## Check recorded corrections, concerns, and retractions
 
 Citation matching and publication status are separate checks. A DOI can resolve and
