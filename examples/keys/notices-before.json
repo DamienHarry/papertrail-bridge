@@ -1,0 +1,57 @@
+{
+  "captured_at": "2026-04-15T01:00:00Z",
+  "snapshots": {
+    "10.0000/tide.wind": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.0000/tide.wind",
+        "updated-by": [
+          {
+            "DOI": "10.0000/tide.wind-correction",
+            "type": "correction",
+            "source": "synthetic",
+            "updated": {
+              "date-parts": [
+                [
+                  2025
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "10.0000/tide.waves": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.0000/tide.waves"
+      }
+    },
+    "10.0000/tide.sand": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.0000/tide.sand",
+        "updated-by": [
+          {
+            "DOI": "10.0000/tide.sand",
+            "type": "expression-of-concern",
+            "source": "synthetic",
+            "updated": {
+              "date-parts": [
+                [
+                  2025,
+                  12,
+                  4
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "10.0000/tide.clock": null
+  }
+}

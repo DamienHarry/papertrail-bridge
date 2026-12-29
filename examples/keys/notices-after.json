@@ -1,0 +1,120 @@
+{
+  "captured_at": "2026-09-10T01:00:00Z",
+  "snapshots": {
+    "10.0000/tide.wind": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.0000/tide.wind",
+        "updated-by": [
+          {
+            "DOI": "10.0000/tide.wind-correction",
+            "type": "correction",
+            "source": "synthetic",
+            "updated": {
+              "date-parts": [
+                [
+                  2025,
+                  10,
+                  19
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "10.0000/tide.wind-correction": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.0000/tide.wind-correction",
+        "update-to": [
+          {
+            "DOI": "10.0000/tide.wind",
+            "type": "correction",
+            "source": "synthetic",
+            "updated": {
+              "date-parts": [
+                [
+                  2025,
+                  10,
+                  19
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "10.0000/tide.waves": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.0000/tide.waves",
+        "updated-by": [
+          {
+            "DOI": "10.0000/tide.wave-notice",
+            "type": "retraction",
+            "source": "synthetic",
+            "updated": {
+              "date-parts": [
+                [
+                  2026,
+                  5,
+                  11
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "10.0000/tide.wave-notice": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.0000/tide.wave-notice",
+        "update-to": [
+          {
+            "DOI": "10.0000/tide.waves",
+            "type": "retraction",
+            "source": "synthetic",
+            "updated": {
+              "date-parts": [
+                [
+                  2026,
+                  5,
+                  11
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "10.0000/tide.sand": null,
+    "10.0000/tide.clock": {
+      "status": "ok",
+      "message-type": "work",
+      "message": {
+        "DOI": "10.0000/tide.clock",
+        "updated-by": [
+          {
+            "DOI": "10.0000/tide.clock-note",
+            "type": "correction",
+            "source": "synthetic",
+            "updated": {
+              "date-parts": [
+                [
+                  2026,
+                  3
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

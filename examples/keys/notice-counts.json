@@ -1,0 +1,39 @@
+{
+  "schema": "papertrail.notices.counts.v1",
+  "scope": "csl",
+  "sources": 4,
+  "works": 4,
+  "invalid_dois": 0,
+  "duplicate_works": 0,
+  "current": {
+    "recorded": 3,
+    "unavailable": 1,
+    "invalid": 0,
+    "issues": 0,
+    "works_with_notices": 3,
+    "corrections": 2,
+    "concerns": 0,
+    "retractions": 1,
+    "other": 0
+  },
+  "earlier": {
+    "recorded": 3,
+    "unavailable": 1,
+    "invalid": 0,
+    "issues": 0,
+    "works_with_notices": 2,
+    "corrections": 1,
+    "concerns": 1,
+    "retractions": 0,
+    "other": 0
+  },
+  "changes": {
+    "first_observed": 1,
+    "prior_gap": 1,
+    "not_repeated": 0,
+    "current_gap": 1,
+    "dates_changed": 1,
+    "repeated": 0
+  },
+  "review": true
+}
