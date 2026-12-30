@@ -223,4 +223,4 @@ if (require.main === module) {
     process.exitCode = 2;
   }
 }
-module.exports = { parse, main };
+module.exports = { parse, main, read };

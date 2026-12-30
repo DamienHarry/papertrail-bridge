@@ -317,3 +317,85 @@ test("Thousands of identical claims need no all-pairs assignment matrix", () => 
   assert.equal(r.max.length, 5000);
   assert.equal(r.min.length, 5000);
 });
+
+const cli = (...args) =>
+  spawnSync(process.execPath, [path.join(__dirname, "drafts.cjs"), ...args], {
+    encoding: "utf8",
+    cwd: __dirname,
+    timeout: 20000,
+  });
+const names = [
+  "examples/drafts/before.json",
+  "examples/drafts/after.json",
+  "examples/keys/original.json",
+];
+test("CLI hides private words by default. Checks distinguish review and clean runs", () => {
+  const r = cli(...names, "--check", "--zh");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /2 段/);
+  assert.doesNotMatch(r.stdout, /lin24a|tide|wind|0000/);
+  assert.equal(r.stderr, "");
+  const s = cli(
+    names[0],
+    "examples/drafts/rekeyed.json",
+    names[2],
+    "examples/keys/updated.json",
+    "--check",
+    "--counts",
+  );
+  assert.equal(s.status, 0);
+  assert.equal(JSON.parse(s.stdout).review, false);
+  assert.deepEqual(
+    JSON.parse(cli(...names, "--counts").stdout),
+    D.counts(D.compare(before, after, lib)),
+  );
+  assert.equal(cli("--help").status, 0);
+});
+test("CLI can replay confirmed pairs. JSON omits text and notes even for local review", () => {
+  const r = cli(
+    "examples/drafts/copies.json",
+    "examples/drafts/revised.json",
+    names[2],
+    "--details",
+    "--pair",
+    "1=1",
+    "--pair",
+    "3=2",
+  );
+  assert.equal(r.status, 0);
+  const report = JSON.parse(r.stdout);
+  assert.deepEqual(report.pins, [
+    [1, 1],
+    [3, 2],
+  ]);
+  assert.deepEqual(
+    [report.minimum, report.maximum, report.pinned, report.uncertainGroups],
+    [1, 1, 2, 0],
+  );
+  assert.match(r.stdout, /lin24a/);
+  assert.doesNotMatch(r.stdout, /protocol|wind sensors/);
+});
+test("Invalid options, unreadable files, impossible pins and ambiguous formatting fail safely", () => {
+  const { parse } = require("./drafts.cjs");
+  for (const args of [
+    ["--unknown"],
+    [...names, "--counts", "--details"],
+    [...names, "--zh", "--zh"],
+    [...names, "--pair", "0=1"],
+    [...names, "--pair"],
+    [...names, "--out", "input.json"],
+    [...names, "four", "five"],
+  ])
+    assert.throws(() => parse(args), /Invalid arguments/);
+  assert.deepEqual(parse(["--", "--zh", "x", "y"]).names, ["--zh", "x", "y"]);
+  for (const args of [
+    [...names, "--pair", "1=2"],
+    ["sample-private-missing.json", names[1], names[2]],
+    ["examples/drafts/before.md", names[1], names[2]],
+  ]) {
+    const r = cli(...args, "--zh");
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, "");
+    assert.doesNotMatch(r.stderr, /sample-private|drafts\.test|wind/);
+  }
+});
