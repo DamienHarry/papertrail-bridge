@@ -2,7 +2,7 @@
 
 **Would you notice if your bibliography changed which paper you cited?** Four keys still work. Five of six citations now lead to the wrong source.
 
-[Try the tide station](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/) · [Inspect a conflict](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#conflict) · [中文](./README.zh-CN.md) · [Offline HTML](./index.html) · [Sample counts](./examples/keys/counts.json)
+[Compare drafts](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#drafts) · [Try the tide station](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/) · [Inspect a conflict](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#conflict) · [中文](./README.zh-CN.md) · [Offline HTML](./index.html) · [Sample counts](./examples/keys/counts.json)
 
 [![The old lin24a cited wind sensors. After the update it points to wave intervals. The wind paper moved to lin24c.](./docs/keys.png)](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/)
 
@@ -16,7 +16,22 @@ In this [fictional manuscript](./examples/keys/manuscript.md), the sentence abou
 
 Open `index.html` offline. It works without a server or an account. Use two CSL JSON files to compare every original key, or add a Pandoc JSON document to count just the actual citations. Code examples are ignored. For local documents, the surrounding words start hidden and stay out of all exports.
 
-## Reproduce the result
+## Did a revision move the citation to a different claim?
+
+The [original](./examples/drafts/before.md) and [revision](./examples/drafts/after.md) cite each DOI exactly once. The rendered body is byte-for-byte identical with the supplied numeric style. Yet the sentence about wind now cites a wave study.
+
+[![Two revisions print the same citation numbers while the first two paragraphs swap sources.](./docs/drafts.png)](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#drafts)
+
+Open **Compare drafts**. Try [repeated text](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#copies) and switch between **Fewest** and **Most**. Three indistinguishable paragraphs admit either 1 or 3 changes at the extremes. Confirm A1 → B1 and the interval collapses to 1. [Rekey & move](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#rekey) preserves every assignment, despite the moved paragraphs and renamed keys.
+
+```sh
+node drafts.cjs examples/drafts/before.json examples/drafts/after.json examples/keys/original.json --counts
+node drafts.cjs examples/drafts/copies.json examples/drafts/revised.json examples/keys/original.json --pair 1=1 --details
+```
+
+The first reports **2 changed blocks out of 4**. Supply a fourth path if the second draft uses its own library. To compare Markdown and BibLaTeX locally, use `--pandoc`. Add `--check` to exit 1 on changes, unpaired blocks or unresolved matches. [How matching, privacy and bounds work](./docs/drafts.md).
+
+## Reproduce the key repair
 
 Use Node.js 22.12+ without a package install. The destination must be a new `.json` file.
 
@@ -36,6 +51,8 @@ node keys.cjs old.bib updated.bib --document draft.md --pandoc --check --counts
 - `--check` returns 1 if the **input** needs attention, even when you also request a repaired file. Check the new file in a second run. Invalid input returns 2.
 - `--counts` omits IDs, titles and text. `--details` includes private IDs, DOIs, titles and group positions. The renewed library includes bibliographic data, even if you filter the screen.
 - Automatic matching needs a unique DOI, comparable title and matching type. If credits or publication years differ, the match needs review. If any selected key needs review, the export stops. Review figure references and other filter-specific keys separately. See [matching rules and file limits](./docs/keys.md).
+
+To check the offline app and CLI, run `node build.cjs --check` and `node --test`. With Pandoc 3 installed, `python3 draft_check.py` verifies the two drafts in English and Chinese, including the rendered numbers and changed bibliography. `python3 dev/renumber.py 12` generates twelve more comparisons and rekeying controls in temporary directories.
 
 ## Check saved notices for these papers
 

@@ -2,7 +2,7 @@
 
 **论文换了一份文献库，正文编号没变，引用的还是原来那篇文章吗？**
 
-[打开潮汐站示例](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#zh) · [试用冲突示例](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#conflict-zh) · [English](./README.md) · [离线网页](./index.html) · [核对示例统计](./examples/keys/counts.json)
+[两版稿件对照](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#drafts-zh) · [打开潮汐站示例](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#zh) · [试用冲突示例](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#conflict-zh) · [English](./README.md) · [离线网页](./index.html) · [核对示例统计](./examples/keys/counts.json)
 
 [![旧键 lin24a 原先引用风速仪论文，更新后却指向波浪研究。跟着连线可以找到新键 lin24c。](./docs/keys-zh.png)](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#zh)
 
@@ -15,6 +15,21 @@
 3. 点「预览复原」。工具从更新后的库中找回同一篇论文，给它原稿使用的键。导出 `relinked.json`，仅用这一份文献库重新排版，检查正文和文末列表。
 
 示例里的论文、DOI 和出版通知均为虚构。所有计算都在本机完成。原稿和两份输入不会被改写。
+
+## 两版正文逐字节相同，为什么还要查引用？
+
+[原稿](./examples/drafts/before-zh.md)和[修订稿](./examples/drafts/after-zh.md)各引用四篇论文，每篇一次。按首次出现顺序编号后，风速和浪峰两段话仍分别显示 `[1, p. 8]` 和 `[2, p. 8]`。文末两篇论文却互换了位置。
+
+[![两版中第一段话印出来完全相同。左侧对照段落，右侧显示风速论文变成了海浪研究。](./docs/drafts-zh.png)](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#drafts-zh)
+
+打开「对照稿件」，先试[重复段落](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#copies-zh)。三段正文相同，切换「最少」和「最多」，可以看到 1 段或 3 段变化的两种配法。确认 A1 对应 B1 后，范围缩至 1 段。再试[改键和调序](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#rekey-zh)，三处引用键变了，但逐段核对后仍是原论文。
+
+```sh
+node drafts.cjs examples/drafts/before-zh.json examples/drafts/after-zh.json examples/keys/original.json --zh
+node drafts.cjs examples/drafts/copies-zh.json examples/drafts/revised-zh.json examples/keys/original.json --pair 1=1 --details
+```
+
+第一条命令应报告 4 段配对、2 段变化。修订稿另有文献库时，把它放在第四个位置。`--check` 在有变化、未配对或未确认的情况返回 1。详见[配对原理、隐私和使用限制](./docs/drafts.zh-CN.md)。
 
 ## 用自己的文献库
 
@@ -108,8 +123,10 @@ python3 -B -m unittest
 node build.cjs --check
 node --test
 python3 render_check.py
+python3 draft_check.py
+python3 dev/renumber.py 12
 ```
 
-最后一条需要 Pandoc 3，会在临时目录中实际生成数字编号和作者年份两种排版，再对照修复前后的内容。另提供可选的 `browser_test.py`，需要 Playwright 和配套浏览器。
+最后三条需要 Pandoc 3，检查换库修复和双语稿件的实际排版，并生成 12 组随机稿件与改键对照。另提供可选的 `browser_test.py` 和 `draft_browser.py`，需要 Playwright 和配套浏览器。
 
 [MIT 许可](./LICENSE)

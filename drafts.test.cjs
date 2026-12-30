@@ -310,6 +310,12 @@ test("All injections give exactly the advertised endpoints, including rectangula
     }
   }
 });
+test("The published summary can be reproduced from both languages", () => {
+  for (const lang of ["", "-zh"]) {
+    const r = D.compare(sample("before" + lang), sample("after" + lang), lib);
+    assert.deepEqual(D.counts(r), sample("counts"));
+  }
+});
 test("Thousands of identical claims need no all-pairs assignment matrix", () => {
   const rows = Array.from({ length: 5000 }, (_, i) => (i < 4100 ? 0 : 1));
   const r = D.compare(copies(rows), copies(rows.reverse()), lib);

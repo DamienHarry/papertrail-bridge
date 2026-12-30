@@ -1,0 +1,28 @@
+{
+  "schema": "papertrail-drafts/1",
+  "before": {
+    "blocks": 4,
+    "sites": 4,
+    "uses": 4,
+    "unknown": 0,
+    "bibliography": false
+  },
+  "after": {
+    "blocks": 4,
+    "sites": 4,
+    "uses": 4,
+    "unknown": 0,
+    "bibliography": false
+  },
+  "sameUses": true,
+  "paired": 4,
+  "minimum": 2,
+  "maximum": 2,
+  "extraBefore": 0,
+  "extraAfter": 0,
+  "uncertainGroups": 0,
+  "unresolvedBefore": 0,
+  "unresolvedAfter": 0,
+  "pinned": 0,
+  "review": true
+}
