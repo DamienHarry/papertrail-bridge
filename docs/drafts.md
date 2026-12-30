@@ -22,16 +22,14 @@ The built-in reader accepts UTF-8 JSON. With `--pandoc`, a local Pandoc 3 reads 
 
 ## Interpreting the report
 
-| Field | Interpretation |
-| --- | --- |
-| `before`, `after` | Number of cited blocks, citation sites, individual uses, uses lacking unique DOI resolution, and whether bibliography metadata appeared. |
-| `sameUses` | Equal multisets of resolved DOIs. Null if any cited key lacks a unique DOI. Equal counts alone tell you nothing about placement. |
-| `paired` | Number of comparable block pairs. At most one match per block. |
-| `minimum`, `maximum` | Exact bounds for the number of paired blocks whose attachments changed, subject to the confirmed pairs. |
-| `extraBefore`, `extraAfter` | Blocks left over after pairing. Check for rewriting, regrouping, additions, deletions or moved citation positions. |
-| `unresolvedBefore`, `unresolvedAfter` | All blocks set aside because one or more cited keys in the same matching group lacks a unique DOI. |
-| `uncertainGroups` | Groups admitting more than one pairing after confirmations. This can be positive even when both endpoints agree. |
-| `review` | True for a nonzero upper bound, remaining ambiguity, unpaired blocks, unresolved groups or no comparable pairs. |
+- `before`, `after` · Number of cited blocks, citation sites, individual uses, uses lacking unique DOI resolution, and whether bibliography metadata appeared.
+- `sameUses` · Equal multisets of resolved DOIs. Null if any cited key lacks a unique DOI. Equal counts alone tell you nothing about placement.
+- `paired` · Number of comparable block pairs. At most one match per block.
+- `minimum`, `maximum` · Exact bounds for the number of paired blocks whose attachments changed, subject to the confirmed pairs.
+- `extraBefore`, `extraAfter` · Blocks left over after pairing. Check for rewriting, regrouping, additions, deletions or moved citation positions.
+- `unresolvedBefore`, `unresolvedAfter` · All blocks set aside because one or more cited keys in the same matching group lacks a unique DOI.
+- `uncertainGroups` · Groups admitting more than one pairing after confirmations. This can be positive even when both endpoints agree.
+- `review` · True for a nonzero upper bound, remaining ambiguity, unpaired blocks, unresolved groups or no comparable pairs.
 
 `--check` exits 1 on review. Otherwise success exits 0. Invalid arguments, documents and inconsistent confirmations exit 2. Without `--check` a comparison can complete successfully even if review is needed.
 
