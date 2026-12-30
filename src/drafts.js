@@ -205,10 +205,18 @@
     (a.b?.number ?? Infinity) - (b.b?.number ?? Infinity);
   function compare(before, after, oldLibrary, newLibrary = oldLibrary) {
     const id = tokens();
-    const original = K.library(oldLibrary);
-    const current = oldLibrary === newLibrary ? original : K.library(newLibrary);
-    const left = scan(before, original, id);
-    const right = scan(after, current, id);
+    function from(fileIndex, get) {
+      try {
+        return get();
+      } catch (error) {
+        error.fileIndex = fileIndex;
+        throw error;
+      }
+    }
+    const original = from(2, () => K.library(oldLibrary));
+    const current = oldLibrary === newLibrary ? original : from(3, () => K.library(newLibrary));
+    const left = from(0, () => scan(before, original, id));
+    const right = from(1, () => scan(after, current, id));
     const buckets = new Map();
     for (const [side, { blocks }] of [
       [0, left],

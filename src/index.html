@@ -5,20 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Find citations that changed papers when a bibliography changed. Compare CSL JSON libraries by DOI, inspect a Pandoc document and export a separate bibliography using the original keys.">
+<meta name="description" content="Find changed citations across Pandoc drafts or CSL JSON libraries. See which paragraphs switched papers, inspect repeated text, or restore the original keys offline.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PaperTrail Bridge · Citation key review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='8' fill='%23223639'/%3E%3Cpath d='M8 10c21 0 7 24 28 24M8 34c21 0 7-24 28-24' stroke='%23fad09e' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <style>@@CSS@@</style>
 </head>
 <body>
-<a href="#map" class="skip" data-zh="跳至引用键对照">Skip to key map</a>
+<a id="dSkip" hidden href="#dMapTitle" class="skip" data-zh="跳至稿件对照">Skip to draft comparison</a>
+<a id="keySkip" href="#map" class="skip" data-zh="跳至引用键对照">Skip to key map</a>
 <header><div class="shell head">
   <div class="wordmark">
     <svg width="36" height="36" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="9" fill="currentColor"/><path d="M8 12h3c14 0 6 18 20 18h3" stroke="#ffd79b" stroke-width="3.5"/><path d="M8 30h3c14 0 6-18 20-18h3" stroke="#9ce5d9" stroke-width="3.5"/></svg>
     <strong>PaperTrail <em>Bridge</em></strong>
   </div>
   <nav>
+    <button id="dSwitch" class="plain" data-zh="对照稿件">Compare drafts</button>
     <button id="lang" class="plain">中文</button>
     <button id="guide" class="plain" data-zh="使用指南">Guide</button>
     <button id="open" class="filled">
@@ -28,6 +30,7 @@
   </nav>
 </div></header>
 <main class="shell">
+  <div id="keyView">
   <section id="intro" aria-labelledby="title">
     <div>
       <div class="eyebrow"><span class="dot"></span><span id="context"></span></div>
@@ -91,7 +94,8 @@
   </section>
   <details id="more"><summary data-zh="查看循环错位与元数据变化">Inspect cycles and metadata changes</summary><div id="cycles"></div></details>
   <p id="activity" role="status" class="sr"></p>
-</main>
+  </div>
+@@DRAFT_VIEW@@</main>
 <footer class="shell">
   <span data-zh="数据仅在本页处理，关闭后不保留。">Files stay in this tab. No saved session.</span>
   <div class="buttons">
@@ -100,7 +104,7 @@
     <button class="plain" id="offline" data-zh="保存离线工具">Save offline app</button>
   </div>
 </footer>
-<dialog id="files" aria-labelledby="fileTitle">
+@@DRAFT_DIALOGS@@<dialog id="files" aria-labelledby="fileTitle">
   <div class="dialogBody">
     <div class="bar"><h2 id="fileTitle" data-zh="对照两个文献库">Compare libraries</h2><button class="plain close" data-zh="关闭">Close</button></div>
     <p data-zh="选择两份带 DOI 的 CSL JSON 导出文件，单个文件不超过 16 MiB。可添加 Pandoc JSON，只检查稿子用到的引用键。">Choose two CSL JSON exports with DOIs, up to 16 MiB each. Add a Pandoc JSON document to check just the keys used in a manuscript.</p>

@@ -1,0 +1,574 @@
+#dSwitch {
+  color: var(--accent);
+  border-bottom-color: var(--edge);
+  border-radius: 1px;
+}
+.dHero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 30px 0 24px;
+}
+.dHero > div:first-child {
+  max-width: 720px;
+}
+#dSummary,
+.dHint,
+.dNote,
+#dLimits p,
+#dEmpty {
+  color: var(--muted);
+}
+#dSummary {
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 67ch;
+}
+.dStats {
+  flex: none;
+  display: flex;
+}
+.dStats > div {
+  padding: 3px 21px;
+  text-align: center;
+}
+.dStats > div + div {
+  border-left: 1px solid var(--edge);
+}
+.dStats > div:last-child {
+  padding-right: 4px;
+}
+.dStats b {
+  display: block;
+  font: 500 29px/1.25 var(--serif);
+  color: var(--ink);
+}
+.dStats span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dStats .alert b,
+#dError,
+.dTrouble {
+  color: var(--red);
+}
+.dStats .stable b,
+h1 .dGreen {
+  color: var(--accent);
+}
+.dPick {
+  margin-bottom: 15px;
+}
+.dPick .modes {
+  border: 1px solid var(--line);
+}
+#dWords {
+  color: var(--accent);
+}
+.dColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.dColumns .panel {
+  padding: 21px;
+}
+.dHint,
+.dNote,
+.dTrouble {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dHint {
+  margin-top: 8px;
+}
+.dList .filter {
+  margin: 14px 0;
+}
+.dList .filter select {
+  max-width: 46%;
+}
+.dRow.stable,
+.dDiagnosis.stable {
+  --signal: var(--accent);
+  --surface: var(--sea);
+}
+.dRow.alert,
+.dDiagnosis.alert {
+  --signal: var(--red);
+  --surface: var(--salmon);
+}
+.dRow.violet,
+.dDiagnosis.violet {
+  --signal: var(--plum);
+  --surface: var(--lilac);
+}
+.dRow.warn,
+.dDiagnosis.warn {
+  --signal: var(--gold);
+  --surface: var(--wheat);
+}
+.dRow {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 12px 14px 13px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  justify-content: stretch;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dRow + .dRow {
+  margin-top: 9px;
+}
+.dRow[aria-pressed="true"],
+.dRow[aria-pressed="true"]:not(:disabled):hover {
+  border-color: var(--signal);
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--signal);
+}
+.dStripe {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--signal);
+  gap: 6px 9px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.dStripe .tiny {
+  font-size: 13px;
+  letter-spacing: 0.025em;
+  color: var(--ink);
+}
+.dFlag {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dStatus {
+  background: var(--surface);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.dRow[aria-pressed="true"] .dStatus {
+  background: var(--paper);
+}
+.dQuote {
+  font: 500 20px/1.24 var(--serif);
+  padding: 1px 0;
+}
+:lang(zh-CN) .dQuote {
+  font-weight: 500;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.dMarker {
+  display: inline;
+  font: 600 13px/1.4 var(--mono);
+  color: var(--signal);
+  white-space: normal;
+}
+.dRefs {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.dArrow {
+  font-size: 20px;
+  color: var(--signal);
+  text-align: center;
+}
+.dRef {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 7px;
+}
+.dRef code {
+  max-width: 11ch;
+  color: var(--signal);
+}
+.dRef span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.dGhost {
+  color: var(--muted);
+}
+.dEvidence {
+  position: sticky;
+  top: 12px;
+}
+#dPair {
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  font-size: 13px;
+}
+.dDiagnosis {
+  margin: 19px 0 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--signal);
+  padding: 12px 15px;
+  display: grid;
+  gap: 1px;
+  font-size: 14px;
+}
+.dDiagnosis b {
+  font-size: 16px;
+}
+.dSlot {
+  margin-top: 16px;
+}
+.dSlot button {
+  font-size: 13px;
+}
+.dPaper {
+  padding: 17px 1px;
+}
+.dPaper + .dPaper {
+  border-top: 1px solid var(--line);
+}
+.dPaper .tiny {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.dPaper .tiny code {
+  color: var(--ink);
+  background: var(--flat);
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+.dPaper h3 {
+  font: normal 23px/1.2 var(--serif);
+  margin: 7px 0;
+}
+.dDOI {
+  display: block;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.dPaper .dNote {
+  margin-top: 8px;
+}
+.dProof {
+  padding: 14px;
+  color: var(--gold);
+  background: var(--wheat);
+  border-radius: 9px;
+  font-size: 14px;
+}
+.dProof p {
+  margin-top: 5px;
+}
+.dConfirm {
+  border-top: 1px solid var(--line);
+  margin-top: 13px;
+  padding-top: 16px;
+}
+.dConfirm h3 {
+  margin-bottom: 8px;
+}
+.dConfirm .buttons {
+  margin: 10px 0;
+  gap: 7px;
+}
+.dConfirm input {
+  width: 81px;
+  min-width: 52px;
+  flex: 1;
+}
+.dConfirm label {
+  font: 600 14px var(--mono);
+}
+#dBack {
+  display: none;
+  margin-top: 15px;
+}
+#dLimits {
+  margin: 18px 0 20px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+#dLimits > div:first-child {
+  flex: 1 1 400px;
+}
+#dLimits p:not(:empty) {
+  margin-top: 6px;
+  font-size: 14px;
+}
+#dEmpty {
+  padding: 26px 12px;
+  text-align: center;
+}
+#dEmpty button {
+  margin-top: 12px;
+}
+#dError {
+  font-weight: 600;
+}
+@media (max-width: 1080px) {
+  .dColumns {
+    gap: 13px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .dColumns .panel {
+    padding: 16px;
+  }
+  .dStats > div {
+    padding: 3px 13px;
+  }
+  .dRef {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .dRef code {
+    max-width: 100%;
+  }
+}
+@media (max-width: 924px) {
+  .dHero {
+    display: grid;
+    padding: 20px 0 15px;
+    gap: 16px;
+  }
+  .dStats {
+    justify-content: space-evenly;
+  }
+  .dStats > div,
+  .dStats > div:last-child {
+    flex: 1;
+    padding: 0 6px;
+  }
+  .dStats b {
+    font-size: 24px;
+  }
+  .dColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dEvidence {
+    position: static;
+  }
+  #dBack {
+    display: inline-flex;
+  }
+  #dReason {
+    scroll-margin-top: 18px;
+  }
+  .dRef {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px;
+  }
+  .dRef code {
+    max-width: 10ch;
+  }
+}
+@media (max-width: 780px) {
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+  }
+  nav {
+    display: contents;
+  }
+  .head #lang {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .head #open {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .head #dSwitch {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .head #guide {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    margin-right: 12px;
+  }
+  .dRef {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dRef code {
+    max-width: 100%;
+  }
+  .dPick {
+    gap: 7px;
+  }
+}
+@media (max-width: 560px) {
+  .dHero {
+    padding: 19px 0 13px;
+    gap: 13px;
+  }
+  .dHero h1,
+  :lang(zh-CN) .dHero h1 {
+    font-size: clamp(27px, 7.6vw, 37px);
+  }
+  #dSummary {
+    font-size: 14px;
+  }
+  .dStats span {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  .dPick .buttons {
+    width: 100%;
+  }
+  #dSampleName {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dPick .modes {
+    width: 100%;
+  }
+  .dPick .modes button {
+    flex: 1;
+    padding: 5px;
+    line-height: 1.25;
+  }
+  .dPick {
+    margin-bottom: 9px;
+    gap: 3px;
+  }
+  #dWords {
+    min-height: 34px;
+    font-size: 13px;
+    margin-left: auto;
+  }
+  .dList .filter {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dList .filter select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .dColumns .panel {
+    padding: 14px;
+  }
+  .dRow {
+    padding: 11px;
+  }
+  .dRefs {
+    grid-template-columns: minmax(0, 1fr) 15px minmax(0, 1fr);
+    gap: 7px;
+    align-items: start;
+  }
+  .dArrow {
+    line-height: 1;
+    font-size: 17px;
+  }
+  .dQuote {
+    font-size: 18px;
+  }
+  :lang(zh-CN) .dQuote {
+    font-size: 16px;
+  }
+  .dRef span {
+    font-size: 12px;
+  }
+  .dFlag {
+    margin-left: 0;
+    font-size: 12px;
+  }
+  .dConfirm input {
+    max-width: 80px;
+  }
+  .dConfirm button {
+    font-size: 13px;
+  }
+  #dLimits {
+    margin: 13px 0;
+  }
+}
+@media (max-width: 450px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  .head .wordmark {
+    grid-column: 1/3;
+  }
+  .head #lang {
+    grid-column: 3;
+  }
+  .head #open {
+    grid-column: 3;
+  }
+  .head #guide {
+    grid-column: 2;
+    margin: 0;
+  }
+  .head #dSwitch,
+  .head #guide,
+  .head #open {
+    padding: 6px 7px;
+    line-height: 1.25;
+  }
+  #dSwitch {
+    max-width: 100%;
+  }
+  .head #open svg {
+    display: none;
+  }
+  .dStats b {
+    font-size: 22px;
+  }
+}
+@media (max-width: 350px) {
+  .dColumns .panel {
+    padding: 10px;
+  }
+  .dRef code {
+    font-size: 11px;
+  }
+  .head .wordmark strong {
+    font-size: 16px;
+  }
+  .dPick .modes button {
+    font-size: 12px;
+  }
+  .dStats span {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dColumns * {
+    transition: none;
+  }
+}

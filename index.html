@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Find citations that changed papers when a bibliography changed. Compare CSL JSON libraries by DOI, inspect a Pandoc document and export a separate bibliography using the original keys.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E9Nj0/8XiKa8HkhqVo8fwQFjL6NXyOZvXuQEM325EIg='; style-src 'sha256-YA/KBxmw8xrRf51jNW/h6v++J3lFq+YNx9t4aXedowM='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Find changed citations across Pandoc drafts or CSL JSON libraries. See which paragraphs switched papers, inspect repeated text, or restore the original keys offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7SBbfXBNbxuS84jQXDvWrNJCMoVlImIRbPvq9gsN7HA='; style-src 'sha256-oxOKsBQLzZ4YLd9eD3cz0pFIJtUjxMITC6BWDeLWQsE='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PaperTrail Bridge · Citation key review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='8' fill='%23223639'/%3E%3Cpath d='M8 10c21 0 7 24 28 24M8 34c21 0 7-24 28-24' stroke='%23fad09e' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <style>
@@ -1060,16 +1060,593 @@ mark {
     grid-column: 1/-1;
   }
 }
+
+#dSwitch {
+  color: var(--accent);
+  border-bottom-color: var(--edge);
+  border-radius: 1px;
+}
+.dHero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 30px 0 24px;
+}
+.dHero > div:first-child {
+  max-width: 720px;
+}
+#dSummary,
+.dHint,
+.dNote,
+#dLimits p,
+#dEmpty {
+  color: var(--muted);
+}
+#dSummary {
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 67ch;
+}
+.dStats {
+  flex: none;
+  display: flex;
+}
+.dStats > div {
+  padding: 3px 21px;
+  text-align: center;
+}
+.dStats > div + div {
+  border-left: 1px solid var(--edge);
+}
+.dStats > div:last-child {
+  padding-right: 4px;
+}
+.dStats b {
+  display: block;
+  font: 500 29px/1.25 var(--serif);
+  color: var(--ink);
+}
+.dStats span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dStats .alert b,
+#dError,
+.dTrouble {
+  color: var(--red);
+}
+.dStats .stable b,
+h1 .dGreen {
+  color: var(--accent);
+}
+.dPick {
+  margin-bottom: 15px;
+}
+.dPick .modes {
+  border: 1px solid var(--line);
+}
+#dWords {
+  color: var(--accent);
+}
+.dColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.dColumns .panel {
+  padding: 21px;
+}
+.dHint,
+.dNote,
+.dTrouble {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dHint {
+  margin-top: 8px;
+}
+.dList .filter {
+  margin: 14px 0;
+}
+.dList .filter select {
+  max-width: 46%;
+}
+.dRow.stable,
+.dDiagnosis.stable {
+  --signal: var(--accent);
+  --surface: var(--sea);
+}
+.dRow.alert,
+.dDiagnosis.alert {
+  --signal: var(--red);
+  --surface: var(--salmon);
+}
+.dRow.violet,
+.dDiagnosis.violet {
+  --signal: var(--plum);
+  --surface: var(--lilac);
+}
+.dRow.warn,
+.dDiagnosis.warn {
+  --signal: var(--gold);
+  --surface: var(--wheat);
+}
+.dRow {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 12px 14px 13px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  justify-content: stretch;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dRow + .dRow {
+  margin-top: 9px;
+}
+.dRow[aria-pressed="true"],
+.dRow[aria-pressed="true"]:not(:disabled):hover {
+  border-color: var(--signal);
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--signal);
+}
+.dStripe {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--signal);
+  gap: 6px 9px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.dStripe .tiny {
+  font-size: 13px;
+  letter-spacing: 0.025em;
+  color: var(--ink);
+}
+.dFlag {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dStatus {
+  background: var(--surface);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.dRow[aria-pressed="true"] .dStatus {
+  background: var(--paper);
+}
+.dQuote {
+  font: 500 20px/1.24 var(--serif);
+  padding: 1px 0;
+}
+:lang(zh-CN) .dQuote {
+  font-weight: 500;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.dMarker {
+  display: inline;
+  font: 600 13px/1.4 var(--mono);
+  color: var(--signal);
+  white-space: normal;
+}
+.dRefs {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.dArrow {
+  font-size: 20px;
+  color: var(--signal);
+  text-align: center;
+}
+.dRef {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 7px;
+}
+.dRef code {
+  max-width: 11ch;
+  color: var(--signal);
+}
+.dRef span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.dGhost {
+  color: var(--muted);
+}
+.dEvidence {
+  position: sticky;
+  top: 12px;
+}
+#dPair {
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  font-size: 13px;
+}
+.dDiagnosis {
+  margin: 19px 0 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--signal);
+  padding: 12px 15px;
+  display: grid;
+  gap: 1px;
+  font-size: 14px;
+}
+.dDiagnosis b {
+  font-size: 16px;
+}
+.dSlot {
+  margin-top: 16px;
+}
+.dSlot button {
+  font-size: 13px;
+}
+.dPaper {
+  padding: 17px 1px;
+}
+.dPaper + .dPaper {
+  border-top: 1px solid var(--line);
+}
+.dPaper .tiny {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.dPaper .tiny code {
+  color: var(--ink);
+  background: var(--flat);
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+.dPaper h3 {
+  font: normal 23px/1.2 var(--serif);
+  margin: 7px 0;
+}
+.dDOI {
+  display: block;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.dPaper .dNote {
+  margin-top: 8px;
+}
+.dProof {
+  padding: 14px;
+  color: var(--gold);
+  background: var(--wheat);
+  border-radius: 9px;
+  font-size: 14px;
+}
+.dProof p {
+  margin-top: 5px;
+}
+.dConfirm {
+  border-top: 1px solid var(--line);
+  margin-top: 13px;
+  padding-top: 16px;
+}
+.dConfirm h3 {
+  margin-bottom: 8px;
+}
+.dConfirm .buttons {
+  margin: 10px 0;
+  gap: 7px;
+}
+.dConfirm input {
+  width: 81px;
+  min-width: 52px;
+  flex: 1;
+}
+.dConfirm label {
+  font: 600 14px var(--mono);
+}
+#dBack {
+  display: none;
+  margin-top: 15px;
+}
+#dLimits {
+  margin: 18px 0 20px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+#dLimits > div:first-child {
+  flex: 1 1 400px;
+}
+#dLimits p:not(:empty) {
+  margin-top: 6px;
+  font-size: 14px;
+}
+#dEmpty {
+  padding: 26px 12px;
+  text-align: center;
+}
+#dEmpty button {
+  margin-top: 12px;
+}
+#dError {
+  font-weight: 600;
+}
+@media (max-width: 1080px) {
+  .dColumns {
+    gap: 13px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .dColumns .panel {
+    padding: 16px;
+  }
+  .dStats > div {
+    padding: 3px 13px;
+  }
+  .dRef {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .dRef code {
+    max-width: 100%;
+  }
+}
+@media (max-width: 924px) {
+  .dHero {
+    display: grid;
+    padding: 20px 0 15px;
+    gap: 16px;
+  }
+  .dStats {
+    justify-content: space-evenly;
+  }
+  .dStats > div,
+  .dStats > div:last-child {
+    flex: 1;
+    padding: 0 6px;
+  }
+  .dStats b {
+    font-size: 24px;
+  }
+  .dColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dEvidence {
+    position: static;
+  }
+  #dBack {
+    display: inline-flex;
+  }
+  #dReason {
+    scroll-margin-top: 18px;
+  }
+  .dRef {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px;
+  }
+  .dRef code {
+    max-width: 10ch;
+  }
+}
+@media (max-width: 780px) {
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+  }
+  nav {
+    display: contents;
+  }
+  .head #lang {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .head #open {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .head #dSwitch {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .head #guide {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    margin-right: 12px;
+  }
+  .dRef {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dRef code {
+    max-width: 100%;
+  }
+  .dPick {
+    gap: 7px;
+  }
+}
+@media (max-width: 560px) {
+  .dHero {
+    padding: 19px 0 13px;
+    gap: 13px;
+  }
+  .dHero h1,
+  :lang(zh-CN) .dHero h1 {
+    font-size: clamp(27px, 7.6vw, 37px);
+  }
+  #dSummary {
+    font-size: 14px;
+  }
+  .dStats span {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  .dPick .buttons {
+    width: 100%;
+  }
+  #dSampleName {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dPick .modes {
+    width: 100%;
+  }
+  .dPick .modes button {
+    flex: 1;
+    padding: 5px;
+    line-height: 1.25;
+  }
+  .dPick {
+    margin-bottom: 9px;
+    gap: 3px;
+  }
+  #dWords {
+    min-height: 34px;
+    font-size: 13px;
+    margin-left: auto;
+  }
+  .dList .filter {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dList .filter select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .dColumns .panel {
+    padding: 14px;
+  }
+  .dRow {
+    padding: 11px;
+  }
+  .dRefs {
+    grid-template-columns: minmax(0, 1fr) 15px minmax(0, 1fr);
+    gap: 7px;
+    align-items: start;
+  }
+  .dArrow {
+    line-height: 1;
+    font-size: 17px;
+  }
+  .dQuote {
+    font-size: 18px;
+  }
+  :lang(zh-CN) .dQuote {
+    font-size: 16px;
+  }
+  .dRef span {
+    font-size: 12px;
+  }
+  .dFlag {
+    margin-left: 0;
+    font-size: 12px;
+  }
+  .dConfirm input {
+    max-width: 80px;
+  }
+  .dConfirm button {
+    font-size: 13px;
+  }
+  #dLimits {
+    margin: 13px 0;
+  }
+}
+@media (max-width: 450px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  .head .wordmark {
+    grid-column: 1/3;
+  }
+  .head #lang {
+    grid-column: 3;
+  }
+  .head #open {
+    grid-column: 3;
+  }
+  .head #guide {
+    grid-column: 2;
+    margin: 0;
+  }
+  .head #dSwitch,
+  .head #guide,
+  .head #open {
+    padding: 6px 7px;
+    line-height: 1.25;
+  }
+  #dSwitch {
+    max-width: 100%;
+  }
+  .head #open svg {
+    display: none;
+  }
+  .dStats b {
+    font-size: 22px;
+  }
+}
+@media (max-width: 350px) {
+  .dColumns .panel {
+    padding: 10px;
+  }
+  .dRef code {
+    font-size: 11px;
+  }
+  .head .wordmark strong {
+    font-size: 16px;
+  }
+  .dPick .modes button {
+    font-size: 12px;
+  }
+  .dStats span {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dColumns * {
+    transition: none;
+  }
+}
 </style>
 </head>
 <body>
-<a href="#map" class="skip" data-zh="跳至引用键对照">Skip to key map</a>
+<a id="dSkip" hidden href="#dMapTitle" class="skip" data-zh="跳至稿件对照">Skip to draft comparison</a>
+<a id="keySkip" href="#map" class="skip" data-zh="跳至引用键对照">Skip to key map</a>
 <header><div class="shell head">
   <div class="wordmark">
     <svg width="36" height="36" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="9" fill="currentColor"/><path d="M8 12h3c14 0 6 18 20 18h3" stroke="#ffd79b" stroke-width="3.5"/><path d="M8 30h3c14 0 6-18 20-18h3" stroke="#9ce5d9" stroke-width="3.5"/></svg>
     <strong>PaperTrail <em>Bridge</em></strong>
   </div>
   <nav>
+    <button id="dSwitch" class="plain" data-zh="对照稿件">Compare drafts</button>
     <button id="lang" class="plain">中文</button>
     <button id="guide" class="plain" data-zh="使用指南">Guide</button>
     <button id="open" class="filled">
@@ -1079,6 +1656,7 @@ mark {
   </nav>
 </div></header>
 <main class="shell">
+  <div id="keyView">
   <section id="intro" aria-labelledby="title">
     <div>
       <div class="eyebrow"><span class="dot"></span><span id="context"></span></div>
@@ -1142,6 +1720,78 @@ mark {
   </section>
   <details id="more"><summary data-zh="查看循环错位与元数据变化">Inspect cycles and metadata changes</summary><div id="cycles"></div></details>
   <p id="activity" role="status" class="sr"></p>
+  </div>
+<div id="draftView" hidden>
+  <section class="dHero" aria-labelledby="dHeadline">
+    <div>
+      <div class="eyebrow"><span class="dot"></span><span id="dOrigin"></span></div>
+      <h1 id="dHeadline" tabindex="-1"></h1>
+      <p id="dSummary"></p>
+    </div>
+    <div class="dStats" id="dStats"></div>
+  </section>
+  <div class="dPick bar">
+    <div class="buttons">
+      <span class="tiny" id="dSampleName" data-zh="试用示例">Examples</span>
+      <div class="modes" role="group" aria-labelledby="dSampleName">
+        <button id="dSwap" data-zh="编号没变">Same numbers</button>
+        <button id="dCopies" data-zh="重复段落">Repeated text</button>
+        <button id="dRekey" data-zh="改键和调序">Rekey &amp; move</button>
+      </div>
+    </div>
+    <button id="dWords" class="plain" aria-pressed="false"></button>
+  </div>
+  <div class="dColumns">
+    <section class="panel dList" aria-labelledby="dMapTitle">
+      <div class="bar">
+        <h2 id="dMapTitle" tabindex="-1" data-zh="逐段对照">Cited blocks</h2>
+        <div id="dExtremes" class="modes" role="group" aria-labelledby="dMapTitle">
+          <button id="dMin"></button>
+          <button id="dMax"></button>
+        </div>
+      </div>
+      <p class="dHint" id="dExplain"></p>
+      <div class="filter">
+        <label for="dSearch" class="sr" data-zh="按编号、引用键、题名或 DOI 查找">Block, key, title or DOI</label>
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 5 5"/></svg>
+          <input type="search" id="dSearch" maxlength="150" autocomplete="off" spellcheck="false">
+        </div>
+        <label for="dFilter" class="sr" data-zh="筛选段落">Filter blocks</label>
+        <select id="dFilter">
+          <option value="all" data-zh="全部段落">All blocks</option>
+          <option value="changed" data-zh="出处或标注变化">Changed</option>
+          <option value="attention" data-zh="待复核">To review</option>
+          <option value="extra" data-zh="未配对">Unpaired</option>
+          <option value="renamed" data-zh="仅换键">Key only</option>
+          <option value="fixed" data-zh="已确认配对">Confirmed</option>
+        </select>
+      </div>
+      <div id="dRows"></div>
+      <div id="dEmpty"><p data-zh="没有可显示的段落。">No blocks to show.</p><button id="dClear" class="outline" data-zh="清除筛选">Clear filters</button></div>
+      <div id="dPager" class="pager">
+        <button id="dPrev" class="outline" data-zh="上一页">Previous</button><span id="dPage"></span><button id="dNext" class="outline" data-zh="下一页">Next</button>
+      </div>
+    </section>
+    <section class="panel dEvidence" aria-labelledby="dReason">
+      <div class="bar">
+        <h2 id="dReason" tabindex="-1" data-zh="核对出处">Trace the sources</h2>
+        <span id="dPair" class="tiny"></span>
+      </div>
+      <div id="dFocus"></div>
+      <button class="plain" id="dBack" data-zh="↑ 回到选中段落">↑ Back to selected block</button>
+    </section>
+  </div>
+  <section id="dLimits" class="actions" aria-labelledby="dLimitsTitle">
+    <div><h2 id="dLimitsTitle"></h2><p id="dCaution"></p><p id="dLibrary"></p></div>
+    <div class="buttons">
+      <button id="dReset" class="plain" data-zh="取消全部配对确认">Clear confirmations</button>
+      <button id="dCounts" class="outline" data-zh="导出统计">Save counts</button>
+      <button id="dPrivate" class="filled" data-zh="导出配对明细">Export pairings</button>
+    </div>
+  </section>
+  <p role="status" id="dLive" class="sr"></p>
+</div>
 </main>
 <footer class="shell">
   <span data-zh="数据仅在本页处理，关闭后不保留。">Files stay in this tab. No saved session.</span>
@@ -1151,6 +1801,45 @@ mark {
     <button class="plain" id="offline" data-zh="保存离线工具">Save offline app</button>
   </div>
 </footer>
+<dialog id="dFiles" aria-labelledby="dFilesTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="dFilesTitle" data-zh="对照两版稿件">Compare two drafts</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <p data-zh="选取两版运行 citeproc 前的 Pandoc JSON，再提供原稿的 CSL JSON 文献库。修订稿沿用原库时，第四项留空。每份最多 16 MiB。">Choose two Pandoc JSON documents before citeproc and a CSL JSON library with DOIs. Leave the fourth field empty to reuse the library. Each file may be up to 16 MiB.</p>
+    <div class="pick"><label for="dA" data-zh="A　原稿 JSON">A　Original draft</label><input type="file" accept=".json,application/json" id="dA"></div>
+    <div class="pick"><label for="dB" data-zh="B　修订稿 JSON">B　Revised draft</label><input type="file" accept=".json,application/json" id="dB"></div>
+    <div class="pick"><label for="dOld" data-zh="原稿文献库">Original library</label><input type="file" accept=".json,.csljson,application/json" id="dOld"></div>
+    <div class="pick"><label for="dNew" data-zh="修订稿文献库（可选）">Revised library (optional)</label><input type="file" accept=".json,.csljson,application/json" id="dNew"></div>
+    <button id="dRemove" class="plain" data-zh="沿用原稿的文献库">Use the original library</button>
+    <details><summary data-zh="转换 Markdown 和 BibLaTeX">Convert Markdown and BibLaTeX</summary>
+      <p data-zh="使用本机安装的 Pandoc 3。只处理你信任的文件。">Use your local Pandoc 3 with trusted files.</p>
+      <pre>pandoc --sandbox -f markdown -t json before.md -o before.json
+pandoc --sandbox -f markdown -t json after.md -o after.json
+pandoc --sandbox -f biblatex -t csljson library.bib -o library.json</pre>
+    </details>
+    <p id="dError" role="alert"></p>
+    <div class="buttons end"><button id="dRun" class="filled" data-zh="对照稿件">Compare drafts</button></div>
+  </div>
+</dialog>
+<dialog id="dHelp" aria-labelledby="dHelpTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="dHelpTitle" data-zh="看懂两版引文">Reading the comparison</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <ol>
+      <li data-zh="A、B 后的编号只数含引用的文本块。工具按整段结构和引用位置配对，允许整段移动。改写正文或移动引用位置会留下未配对段落。">A and B count cited blocks only. Matching uses block structure, prose and citation positions. Whole paragraphs can move. Rewriting text or moving a citation can leave blocks unmatched.</li>
+      <li data-zh="比较各处 DOI 的次序、引文模式和前后缀，含页码。独立更名不算变化。不会判断论文是否支持论断，也不检查作者或题名。">Inspect ordered DOIs, citation modes and affixes, including pages. A renamed key alone does not count. This cannot judge whether the source supports the claim or verify its metadata.</li>
+      <li data-zh="重复段落可能有多种配法。两端示例都尽量多配对。确认有依据的对应关系后，查看更新的范围。即便范围为零，具体配法仍可能不唯一。">Repeated blocks may fit in several ways. Both examples pair as many as possible. Confirm a correspondence you can verify to narrow the range. Even a zero range may admit several pairings.</li>
+      <li data-zh="如果一个键无法解析为唯一 DOI，与其正文结构相同的整组暂不配对。段落编号、标题与章节不参与段落间的配对。">If one key lacks a unique DOI, its entire group awaits review. A paragraph's position and enclosing section do not determine its partner.</li>
+    </ol>
+    <p data-zh="本地稿件默认隐藏原句。导出的统计不带键或 DOI。配对明细含键和 DOI，两种格式都不含原句、题名和页码文字。">Local excerpts start hidden. Counts omit IDs and DOIs. Pairings include both. Neither export includes sentences, titles or locator text.</p>
+    <div class="buttons end"><button class="filled close" data-zh="返回对照">Back to drafts</button></div>
+  </div>
+</dialog>
+<dialog id="dExport" aria-labelledby="dExportTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="dExportTitle" data-zh="保存私人配对明细">Save private pairings</h2><button class="plain close" data-zh="取消">Cancel</button></div>
+    <p data-zh="JSON 含两版全部引用键、DOI、段落编号、已确认的对应关系及两套完整配法。筛选或隐藏原句不会删减这些字段。分享前请检查。">The JSON includes all cited IDs, DOIs, block numbers, confirmed pairs and both complete pairings. Filters and excerpt visibility do not remove these fields. Review it before sharing.</p>
+    <div class="buttons end"><button id="dSave" class="filled" data-zh="保存私人 JSON">Save private JSON</button></div>
+  </div>
+</dialog>
 <dialog id="files" aria-labelledby="fileTitle">
   <div class="dialogBody">
     <div class="bar"><h2 id="fileTitle" data-zh="对照两个文献库">Compare libraries</h2><button class="plain close" data-zh="关闭">Close</button></div>
@@ -1746,7 +2435,393 @@ SOFTWARE.
   return { MAX_BYTES, parse, decode, doi, library, documentKeys, audit, counts, details, bibliography };
 });
 
-const examples = {"original":[{"id":"lin24a","title":"Wind sensors on the pier","DOI":"10.0000/tide.wind","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"1–10"},{"id":"lin24b","title":"A night record of wave intervals","DOI":"10.0000/tide.waves","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"11–20"},{"id":"lin24c","title":"Measuring low-tide sand drift","DOI":"10.0000/tide.sand","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"21–32"},{"id":"reed21","title":"Clock checks at the tide station","DOI":"10.0000/tide.clock","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Reed","given":"Eva"}],"issued":{"date-parts":[[2021]]},"volume":"1","page":"1–4"}],"updated":[{"id":"lin24a","title":"A night record of wave intervals","DOI":"10.0000/tide.waves","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"11–20"},{"id":"lin24b","title":"Measuring low-tide sand drift","DOI":"10.0000/tide.sand","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"21–32"},{"id":"lin24c","title":"Wind sensors on the pier","DOI":"10.0000/tide.wind","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"1–10"},{"id":"reed21","title":"Clock checks at the tide station","DOI":"10.0000/tide.clock","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Reed","given":"Eva"}],"issued":{"date-parts":[[2021]]},"volume":"1","page":"1–4"}],"manuscript":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["at-the-tide-station",[],[]],[{"t":"Str","c":"At"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Str","c":"station"}]]},{"t":"Para","c":[{"t":"Str","c":"Wind"},{"t":"Space"},{"t":"Str","c":"sensors"},{"t":"Space"},{"t":"Str","c":"stayed"},{"t":"Space"},{"t":"Str","c":"on"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"pier"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."},{"t":"SoftBreak"},{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"timed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"swells"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"night"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"."},{"t":"SoftBreak"},{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"sand"},{"t":"Space"},{"t":"Str","c":"survey"},{"t":"Space"},{"t":"Str","c":"ran"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"low"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24c]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"Compare"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"instruments"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[{"t":"Str","c":"see"}],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0},{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 19"}],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[see"},{"t":"Space"},{"t":"Str","c":"@lin24a;"},{"t":"Space"},{"t":"Str","c":"-@lin24b,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"19]"}]]},{"t":"Str","c":"."},{"t":"Note","c":[{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"clock"},{"t":"Space"},{"t":"Str","c":"was"},{"t":"Space"},{"t":"Str","c":"checked"},{"t":"Space"},{"t":"Str","c":"separately"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":5,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"."}]}]}]},{"t":"Para","c":[{"t":"Str","c":"A"},{"t":"Space"},{"t":"Str","c":"citation"},{"t":"Space"},{"t":"Str","c":"inside"},{"t":"Space"},{"t":"Str","c":"code,"},{"t":"Space"},{"t":"Str","c":"such"},{"t":"Space"},{"t":"Str","c":"as"},{"t":"Space"},{"t":"Code","c":[["",[],[]],"[@ignore-me]"]},{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"is"},{"t":"Space"},{"t":"Str","c":"not"},{"t":"Space"},{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"source."}]}]}};
+"use strict";
+
+/* Compare the attachments in two manuscripts. No dependency on the display
+ * style, the reference numbers assigned by citeproc or paragraph order. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./keys.js"));
+  else root.PaperDrafts = factory(root.PaperKeys);
+})(globalThis, function (K) {
+  function stop(code, en, zh) {
+    throw Object.assign(Error(en), { code, zh });
+  }
+  // Intern values, never digests. Exact equality matters even for long or
+  // almost identical paragraphs. The tables are shared across both drafts.
+  function tokens() {
+    const ids = new Map();
+    return (value) => {
+      const text = JSON.stringify(value);
+      if (!ids.has(text)) ids.set(text, ids.size + 1);
+      return ids.get(text);
+    };
+  }
+  const canonical = (value) => {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (value && typeof value === "object")
+      return Object.fromEntries(
+        Object.keys(value)
+          .sort()
+          .map((k) => [k, canonical(value[k])]),
+      );
+    return value;
+  };
+  const anchorTypes = new Set([
+    "Para",
+    "Plain",
+    "Header",
+    "MetaInlines",
+    "LineBlock",
+    "DefinitionList",
+    "Table",
+    "Figure",
+  ]);
+  function scan(doc, library, id) {
+    let inventory;
+    try {
+      inventory = K.documentKeys(doc);
+    } catch (error) {
+      if (error.code !== "empty") throw error;
+      inventory = {
+        uses: 0,
+        groups: 0,
+        context: new Map(),
+        bibliography: Object.hasOwn(doc.meta, "bibliography"),
+      };
+    }
+    const blocks = [],
+      totals = new Map(),
+      refs = new Map();
+    let uses = 0,
+      groups = 0,
+      unknown = 0;
+    function reference(cite) {
+      const key = cite.citationId;
+      let ref = refs.get(key);
+      if (!ref) {
+        const entry = library.byKey.get(key);
+        const doi = entry?.doi || null;
+        const problem = !entry
+          ? "missing"
+          : !doi
+            ? "doi"
+            : library.byDOI.get(doi).length !== 1
+              ? "multiple"
+              : null;
+        ref = {
+          key,
+          doi,
+          problem,
+          title: typeof entry?.item.title === "string" ? entry.item.title : "",
+          number: refs.size + 1,
+          target: problem ? null : id(["doi", doi]),
+        };
+        refs.set(key, ref);
+      }
+      uses++;
+      if (ref.problem) unknown++;
+      else totals.set(ref.target, (totals.get(ref.target) || 0) + 1);
+      return {
+        ref,
+        mode: cite.citationMode.t,
+        prefix: canonical(cite.citationPrefix),
+        suffix: canonical(cite.citationSuffix),
+      };
+    }
+    // Keep the hole's position. A citation crossing even a single word must
+    // not be paired to the other draft by accident. A nested footnote owns
+    // its paragraphs separately. Its body is never the parent's anchor.
+    function visit(v, owner, area) {
+      if (Array.isArray(v)) return v.map((x) => visit(x, owner, area));
+      if (v === null || typeof v !== "object") return v;
+      const kind = v.t;
+      if (kind === "Cite") {
+        if (!owner)
+          stop(
+            "scope",
+            "A citation has no supported text block. Inspect the Pandoc input.",
+            "有引用位于不支持的文本结构内。请检查 Pandoc 输入。",
+          );
+        owner.sites.push({ number: ++groups, items: v.c[0].map(reference) });
+        return { t: "Cite", position: owner.sites.length };
+      }
+      if (kind === "SoftBreak" && Object.keys(v).length === 1) return { t: "Space" };
+      const own = anchorTypes.has(kind);
+      const run = own ? { kind, sites: [], area } : owner;
+      const entries = Object.keys(v).map((key) => [key, visit(v[key], run, area)]);
+      if (!run) return null;
+      const value = Object.fromEntries(entries.sort(([a], [b]) => (a === b ? 0 : a < b ? -1 : 1)));
+      if (!own) return value;
+      if (run.sites.length) {
+        run.anchor = id(["block", area, value]);
+        run.first = run.sites[0].number;
+        run.context = inventory.context.get(run.first) || null;
+        const map = (fn) => run.sites.map((s) => s.items.map(fn));
+        run.targets = id(["targets", map((x) => x.ref.target)]);
+        run.keys = id(["keys", map((x) => x.ref.key)]);
+        run.modifiers = id(["extra", map((x) => [x.mode, x.prefix, x.suffix])]);
+        run.signature = id(["attachment", run.targets, run.modifiers]);
+        run.unknown = run.sites.some((s) => s.items.some((x) => x.ref.problem));
+        blocks.push(run);
+      }
+      return { t: kind };
+    }
+    for (const [k, value] of Object.entries(doc.meta)) visit(value, null, ["meta", k]);
+    visit(doc.blocks, null, "body");
+    if (groups !== inventory.groups || uses !== inventory.uses)
+      stop(
+        "count",
+        "Citation counts disagree. Inspect the document structure.",
+        "引用计数不一致，请检查文档结构。",
+      );
+    blocks.sort((a, b) => a.first - b.first);
+    blocks.forEach((b, i) => {
+      b.number = i + 1;
+    });
+    return {
+      blocks,
+      totals,
+      refs: [...refs.values()],
+      uses,
+      groups,
+      unknown,
+      bibliography: inventory.bibliography,
+    };
+  }
+
+  // Each witness pairs as many blocks as possible. See docs/drafts.md for
+  // the rotation proof. Two tallies and one cyclic shift replace a dense
+  // assignment matrix, even when thousands of paragraphs are identical.
+  function witnesses(left, right) {
+    const buckets = new Map();
+    for (const [side, blocks] of [
+      [0, left],
+      [1, right],
+    ])
+      for (const block of blocks) {
+        const s = block.signature;
+        if (!buckets.has(s)) buckets.set(s, [[], []]);
+        buckets.get(s)[side].push(block);
+      }
+    const min = [],
+      max = [],
+      orderedA = [],
+      orderedB = [],
+      remainingA = [],
+      remainingB = [];
+    let shift = 0;
+    const pad = (pairs, a, b) => {
+      for (let i = 0; i < Math.max(a.length, b.length); i++)
+        pairs.push([a[i] || null, b[i] || null]);
+    };
+    for (const [a, b] of buckets.values()) {
+      if (a.length && b.length)
+        shift = Math.max(shift, orderedB.length + b.length - orderedA.length);
+      const count = Math.min(a.length, b.length);
+      for (let i = 0; i < count; i++) min.push([a[i], b[i]]);
+      for (let i = count; i < a.length; i++) remainingA.push(a[i]);
+      for (let i = count; i < b.length; i++) remainingB.push(b[i]);
+      for (const x of a) orderedA.push(x);
+      for (const y of b) orderedB.push(y);
+    }
+    pad(min, remainingA, remainingB);
+    const n = Math.max(left.length, right.length);
+    for (let i = 0; i < n; i++) max.push([orderedA[i] || null, orderedB[(i + shift) % n] || null]);
+    return { min, max };
+  }
+  function classify(a, b) {
+    if (!a) return "added";
+    if (!b) return "removed";
+    if (a.targets !== b.targets) return a.modifiers === b.modifiers ? "source" : "both";
+    if (a.modifiers !== b.modifiers) return "format";
+    return a.keys === b.keys ? "same" : "renamed";
+  }
+  const changed = (a, b) => !!(a && b && a.signature !== b.signature);
+  const byNumber = (a, b) =>
+    (a.a?.number ?? Infinity) - (b.a?.number ?? Infinity) ||
+    (a.b?.number ?? Infinity) - (b.b?.number ?? Infinity);
+  function compare(before, after, oldLibrary, newLibrary = oldLibrary) {
+    const id = tokens();
+    function from(fileIndex, get) {
+      try {
+        return get();
+      } catch (error) {
+        error.fileIndex = fileIndex;
+        throw error;
+      }
+    }
+    const original = from(2, () => K.library(oldLibrary));
+    const current = oldLibrary === newLibrary ? original : from(3, () => K.library(newLibrary));
+    const left = from(0, () => scan(before, original, id));
+    const right = from(1, () => scan(after, current, id));
+    const buckets = new Map();
+    for (const [side, { blocks }] of [
+      [0, left],
+      [1, right],
+    ])
+      for (const b of blocks) {
+        if (!buckets.has(b.anchor)) buckets.set(b.anchor, [[], []]);
+        buckets.get(b.anchor)[side].push(b);
+      }
+    const sameUses =
+      left.unknown || right.unknown
+        ? null
+        : left.totals.size === right.totals.size &&
+          [...left.totals].every(([key, n]) => right.totals.get(key) === n);
+    return match({ left, right, buckets, sameUses });
+  }
+  function match(input, pairs = []) {
+    const { left, right, buckets, sameUses } = input;
+    const fixed = new Map(),
+      taken = new Set(),
+      pins = [];
+    function invalid() {
+      stop(
+        "pin",
+        "Choose distinct block numbers with identical text and citation positions, all with unique DOIs.",
+        "请选择两版中正文和引用位置相同、DOI 唯一且尚未配对的段落编号。",
+      );
+    }
+    if (!Array.isArray(pairs)) invalid();
+    for (const entry of pairs) {
+      if (!Array.isArray(entry) || entry.length !== 2 || !entry.every(Number.isSafeInteger))
+        invalid();
+      const [i, j] = entry,
+        a = left.blocks[i - 1],
+        b = right.blocks[j - 1];
+      if (!a || !b || a.anchor !== b.anchor || fixed.has(a) || taken.has(b)) invalid();
+      fixed.set(a, b);
+      taken.add(b);
+      pins.push([i, j]);
+    }
+    const min = [],
+      max = [],
+      groups = new Map();
+    const stats = {
+      paired: 0,
+      minimum: 0,
+      maximum: 0,
+      extraBefore: 0,
+      extraAfter: 0,
+      uncertainGroups: 0,
+      unresolvedBefore: 0,
+      unresolvedAfter: 0,
+      pinned: fixed.size,
+    };
+    for (const [anchor, [before, after]] of buckets) {
+      const blocked = before.some((x) => x.unknown) || after.some((x) => x.unknown);
+      const group = { before, after, blocked, minimum: 0, maximum: 0, ambiguous: false };
+      groups.set(anchor, group);
+      if (blocked) {
+        if (before.some((x) => fixed.has(x))) invalid();
+        stats.unresolvedBefore += before.length;
+        stats.unresolvedAfter += after.length;
+        const hold = (a, b) => {
+          const row = { a, b, status: "unresolved", fixed: false, group };
+          min.push(row);
+          max.push(row);
+        };
+        for (const x of before) hold(x, null);
+        for (const y of after) hold(null, y);
+        continue;
+      }
+      const openA = before.filter((x) => !fixed.has(x)),
+        openB = after.filter((y) => !taken.has(y));
+      group.ambiguous = !!(
+        openA.length &&
+        openB.length &&
+        Math.max(openA.length, openB.length) > 1
+      );
+      if (group.ambiguous) stats.uncertainGroups++;
+      const plan = witnesses(openA, openB);
+      const locked = before.filter((x) => fixed.has(x)).map((x) => [x, fixed.get(x)]);
+      function emit(rows, list) {
+        let count = 0;
+        for (const [a, b] of list) {
+          if (changed(a, b)) count++;
+          rows.push({ a, b, status: classify(a, b), fixed: fixed.has(a), group });
+        }
+        return count;
+      }
+      group.minimum = emit(min, locked) + emit(min, plan.min);
+      group.maximum = emit(max, locked) + emit(max, plan.max);
+      stats.paired += Math.min(before.length, after.length);
+      stats.extraBefore += Math.max(0, before.length - after.length);
+      stats.extraAfter += Math.max(0, after.length - before.length);
+      stats.minimum += group.minimum;
+      stats.maximum += group.maximum;
+    }
+    const describe = (x) => ({
+      blocks: x.blocks.length,
+      sites: x.groups,
+      uses: x.uses,
+      unknown: x.unknown,
+      bibliography: x.bibliography,
+    });
+    const review = !!(
+      !stats.paired ||
+      stats.maximum ||
+      stats.extraBefore ||
+      stats.extraAfter ||
+      stats.unresolvedBefore ||
+      stats.unresolvedAfter ||
+      stats.uncertainGroups
+    );
+    const summary = { before: describe(left), after: describe(right), sameUses, ...stats, review };
+    return {
+      left,
+      right,
+      buckets,
+      sameUses,
+      pins,
+      groups,
+      summary,
+      min: min.sort(byNumber),
+      max: max.sort(byNumber),
+    };
+  }
+  function counts(result) {
+    return { schema: "papertrail-drafts/1", ...result.summary };
+  }
+  function details(result) {
+    function inventory(side) {
+      return {
+        references: side.refs.map(({ number, key, doi, problem }) => ({
+          number,
+          key,
+          doi,
+          problem,
+        })),
+        blocks: side.blocks.map(({ number, kind, sites }) => ({
+          number,
+          kind,
+          sites: sites.map(({ number, items }) => ({
+            number,
+            references: items.map((x) => x.ref.number),
+          })),
+        })),
+      };
+    }
+    const describe = (r) =>
+      r.map(({ a, b, status, fixed }) => ({
+        before: a?.number ?? null,
+        after: b?.number ?? null,
+        status,
+        fixed,
+      }));
+    return {
+      ...counts(result),
+      pins: result.pins,
+      original: inventory(result.left),
+      revised: inventory(result.right),
+      fewest: describe(result.min),
+      most: describe(result.max),
+    };
+  }
+  return { compare, match, counts, details };
+});
+
+const examples = {"original":[{"id":"lin24a","title":"Wind sensors on the pier","DOI":"10.0000/tide.wind","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"1–10"},{"id":"lin24b","title":"A night record of wave intervals","DOI":"10.0000/tide.waves","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"11–20"},{"id":"lin24c","title":"Measuring low-tide sand drift","DOI":"10.0000/tide.sand","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"21–32"},{"id":"reed21","title":"Clock checks at the tide station","DOI":"10.0000/tide.clock","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Reed","given":"Eva"}],"issued":{"date-parts":[[2021]]},"volume":"1","page":"1–4"}],"updated":[{"id":"lin24a","title":"A night record of wave intervals","DOI":"10.0000/tide.waves","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"11–20"},{"id":"lin24b","title":"Measuring low-tide sand drift","DOI":"10.0000/tide.sand","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"21–32"},{"id":"lin24c","title":"Wind sensors on the pier","DOI":"10.0000/tide.wind","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Lin","given":"Jia"}],"issued":{"date-parts":[[2024]]},"volume":"3","page":"1–10"},{"id":"reed21","title":"Clock checks at the tide station","DOI":"10.0000/tide.clock","type":"article-journal","container-title":"Simulated Coast Reports","author":[{"family":"Reed","given":"Eva"}],"issued":{"date-parts":[[2021]]},"volume":"1","page":"1–4"}],"manuscript":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["at-the-tide-station",[],[]],[{"t":"Str","c":"At"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Str","c":"station"}]]},{"t":"Para","c":[{"t":"Str","c":"Wind"},{"t":"Space"},{"t":"Str","c":"sensors"},{"t":"Space"},{"t":"Str","c":"stayed"},{"t":"Space"},{"t":"Str","c":"on"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"pier"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."},{"t":"SoftBreak"},{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"timed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"swells"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"night"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"."},{"t":"SoftBreak"},{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"sand"},{"t":"Space"},{"t":"Str","c":"survey"},{"t":"Space"},{"t":"Str","c":"ran"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"low"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24c]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"Compare"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"instruments"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[{"t":"Str","c":"see"}],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0},{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 19"}],"citationMode":{"t":"SuppressAuthor"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[see"},{"t":"Space"},{"t":"Str","c":"@lin24a;"},{"t":"Space"},{"t":"Str","c":"-@lin24b,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"19]"}]]},{"t":"Str","c":"."},{"t":"Note","c":[{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"clock"},{"t":"Space"},{"t":"Str","c":"was"},{"t":"Space"},{"t":"Str","c":"checked"},{"t":"Space"},{"t":"Str","c":"separately"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":5,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"."}]}]}]},{"t":"Para","c":[{"t":"Str","c":"A"},{"t":"Space"},{"t":"Str","c":"citation"},{"t":"Space"},{"t":"Str","c":"inside"},{"t":"Space"},{"t":"Str","c":"code,"},{"t":"Space"},{"t":"Str","c":"such"},{"t":"Space"},{"t":"Str","c":"as"},{"t":"Space"},{"t":"Code","c":[["",[],[]],"[@ignore-me]"]},{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"is"},{"t":"Space"},{"t":"Str","c":"not"},{"t":"Space"},{"t":"Str","c":"a"},{"t":"Space"},{"t":"Str","c":"source."}]}]},"drafts":{"before":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["field-notes-from-the-pier",[],[]],[{"t":"Str","c":"Field"},{"t":"Space"},{"t":"Str","c":"notes"},{"t":"Space"},{"t":"Str","c":"from"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"pier"}]]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"sampled"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"wind"},{"t":"Space"},{"t":"Str","c":"every"},{"t":"Space"},{"t":"Str","c":"minute"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"night"},{"t":"Space"},{"t":"Str","c":"shift"},{"t":"Space"},{"t":"Str","c":"timed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"waves"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24b,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"measured"},{"t":"Space"},{"t":"Str","c":"sand"},{"t":"Space"},{"t":"Str","c":"drift"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"low"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24c]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"checked"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"station"},{"t":"Space"},{"t":"Str","c":"clock"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"handover"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"."}]}]},"before-zh":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["码头测量日志",[],[]],[{"t":"Str","c":"码头测量日志"}]]},{"t":"Para","c":[{"t":"Str","c":"风速计每分钟取一次读数"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"夜班记录了浪峰间隔"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24b,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"退潮后测量沙脊位移"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24c]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"换班前核对站钟"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"。"}]}]},"after":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["field-notes-from-the-pier",[],[]],[{"t":"Str","c":"Field"},{"t":"Space"},{"t":"Str","c":"notes"},{"t":"Space"},{"t":"Str","c":"from"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"pier"}]]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"sampled"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"wind"},{"t":"Space"},{"t":"Str","c":"every"},{"t":"Space"},{"t":"Str","c":"minute"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24b,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"night"},{"t":"Space"},{"t":"Str","c":"shift"},{"t":"Space"},{"t":"Str","c":"timed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"waves"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"measured"},{"t":"Space"},{"t":"Str","c":"sand"},{"t":"Space"},{"t":"Str","c":"drift"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"low"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24c]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"checked"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"station"},{"t":"Space"},{"t":"Str","c":"clock"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"handover"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"."}]}]},"after-zh":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["码头测量日志",[],[]],[{"t":"Str","c":"码头测量日志"}]]},{"t":"Para","c":[{"t":"Str","c":"风速计每分钟取一次读数"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24b,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"夜班记录了浪峰间隔"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"退潮后测量沙脊位移"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24c]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"换班前核对站钟"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"。"}]}]},"copies":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"team"},{"t":"Space"},{"t":"Str","c":"reviewed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"protocol"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"team"},{"t":"Space"},{"t":"Str","c":"reviewed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"protocol"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24a]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"team"},{"t":"Space"},{"t":"Str","c":"reviewed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"protocol"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"."}]}]},"copies-zh":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Str","c":"已复核观测方法"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"已复核观测方法"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24a]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"已复核观测方法"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"。"}]}]},"revised":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"team"},{"t":"Space"},{"t":"Str","c":"reviewed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"protocol"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"team"},{"t":"Space"},{"t":"Str","c":"reviewed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"protocol"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"team"},{"t":"Space"},{"t":"Str","c":"reviewed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"protocol"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"."}]}]},"revised-zh":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Para","c":[{"t":"Str","c":"已复核观测方法"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24a]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"已复核观测方法"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"已复核观测方法"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"。"}]}]},"rekeyed":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["field-notes-from-the-pier",[],[]],[{"t":"Str","c":"Field"},{"t":"Space"},{"t":"Str","c":"notes"},{"t":"Space"},{"t":"Str","c":"from"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"pier"}]]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"measured"},{"t":"Space"},{"t":"Str","c":"sand"},{"t":"Space"},{"t":"Str","c":"drift"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"low"},{"t":"Space"},{"t":"Str","c":"tide"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"The"},{"t":"Space"},{"t":"Str","c":"night"},{"t":"Space"},{"t":"Str","c":"shift"},{"t":"Space"},{"t":"Str","c":"timed"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"waves"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"checked"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"station"},{"t":"Space"},{"t":"Str","c":"clock"},{"t":"Space"},{"t":"Str","c":"at"},{"t":"Space"},{"t":"Str","c":"handover"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"."}]},{"t":"Para","c":[{"t":"Str","c":"We"},{"t":"Space"},{"t":"Str","c":"sampled"},{"t":"Space"},{"t":"Str","c":"the"},{"t":"Space"},{"t":"Str","c":"wind"},{"t":"Space"},{"t":"Str","c":"every"},{"t":"Space"},{"t":"Str","c":"minute"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[@lin24c,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"."}]}]},"rekeyed-zh":{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[{"t":"Header","c":[1,["码头测量日志",[],[]],[{"t":"Str","c":"码头测量日志"}]]},{"t":"Para","c":[{"t":"Str","c":"退潮后测量沙脊位移"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24b","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,"citationHash":0}],[{"t":"Str","c":"[@lin24b]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"夜班记录了浪峰间隔"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24a","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":2,"citationHash":0}],[{"t":"Str","c":"[@lin24a,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"换班前核对站钟"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"reed21","citationPrefix":[],"citationSuffix":[],"citationMode":{"t":"NormalCitation"},"citationNoteNum":3,"citationHash":0}],[{"t":"Str","c":"[@reed21]"}]]},{"t":"Str","c":"。"}]},{"t":"Para","c":[{"t":"Str","c":"风速计每分钟取一次读数"},{"t":"Space"},{"t":"Cite","c":[[{"citationId":"lin24c","citationPrefix":[],"citationSuffix":[{"t":"Str","c":","},{"t":"Space"},{"t":"Str","c":"p. 8"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":4,"citationHash":0}],[{"t":"Str","c":"[@lin24c,"},{"t":"Space"},{"t":"Str","c":"p."},{"t":"Space"},{"t":"Str","c":"8]"}]]},{"t":"Str","c":"。"}]}]}}};
 "use strict";
 
 // Save the pristine application before binding any controls or reading files.
@@ -1930,7 +3005,10 @@ function intro() {
           (s.keys === 1 ? " key. " : " keys. "),
         "共 " + s.citations + " 处引用，使用 " + s.keys + " 个键。",
       )
-    : t(s.keys + (s.keys === 1 ? " original ID. " : " original IDs. "), "共 " + s.keys + " 个旧键。");
+    : t(
+        s.keys + (s.keys === 1 ? " original ID. " : " original IDs. "),
+        "共 " + s.keys + " 个旧键。",
+      );
   const action = s.missing
     ? t("Some keys no longer resolve.", "部分旧键已缺失。")
     : s.review
@@ -1996,7 +3074,8 @@ function filterRows(fresh = false) {
   shown = criteria.slice(page * size, page * size + size);
   if (fresh || !shown.some((r) => r.id === selected)) {
     selected =
-      (shown.find((r) => r.issue) || shown.find((r) => r.status !== "sameDOI") || shown[0])?.id || "";
+      (shown.find((r) => r.issue) || shown.find((r) => r.status !== "sameDOI") || shown[0])?.id ||
+      "";
   }
   refreshButtons();
   chart();
@@ -2032,7 +3111,10 @@ function pair(row, active) {
   meta.append(el("span", "key", row.id));
   const count =
     report.summary.citations !== null
-      ? t(row.places.length + (row.places.length === 1 ? " use" : " uses"), row.places.length + " 处")
+      ? t(
+          row.places.length + (row.places.length === 1 ? " use" : " uses"),
+          row.places.length + " 处",
+        )
       : t("Source", "原文献");
   meta.append(
     el("span", "mentions" + (row.issue ? " issue" : ""), row.issue ? t("Review", "需核对") : count),
@@ -2083,9 +3165,14 @@ function draw() {
   holder.replaceChildren();
   const bbox = holder.getBoundingClientRect();
   if (!bbox.width || !bbox.height) return;
-  const paths = svg("svg", { viewBox: "0 0 " + bbox.width + " " + bbox.height, "aria-hidden": "true" });
+  const paths = svg("svg", {
+    viewBox: "0 0 " + bbox.width + " " + bbox.height,
+    "aria-hidden": "true",
+  });
   const elements = [...$("rows").children];
-  for (const row of [...shown].sort((a, b) => Number(a.id === selected) - Number(b.id === selected))) {
+  for (const row of [...shown].sort(
+    (a, b) => Number(a.id === selected) - Number(b.id === selected),
+  )) {
     if (row.issue) continue;
     const dest = shown.findIndex((x) => x.id === (preview ? row.id : row.match.id));
     if (dest < 0) continue;
@@ -2187,14 +3274,21 @@ function inspect(row) {
   if (!row) {
     $("focus").textContent = t("No key selected", "没有选中的键");
     panel.append(
-      el("p", "meta", t("Change the filter or search text to see records.", "请调整筛选或搜索内容。")),
+      el(
+        "p",
+        "meta",
+        t("Change the filter or search text to see records.", "请调整筛选或搜索内容。"),
+      ),
     );
     return;
   }
   $("focus").textContent = row.id;
   const places = row.places.slice(0, 8).join(t(", ", "、")) + (row.places.length > 8 ? "…" : "");
   const msg = row.places.length
-    ? t((row.places.length === 1 ? "Citation group " : "Citation groups ") + places, "引用组 " + places)
+    ? t(
+        (row.places.length === 1 ? "Citation group " : "Citation groups ") + places,
+        "引用组 " + places,
+      )
     : t("Original library key", "原文献库中的键");
   panel.append(el("p", "meta", msg), evidence(t("Original paper", "原来引用的论文"), row.old));
   const restored = preview && row.match;
@@ -2210,7 +3304,8 @@ function inspect(row) {
   const tip = el("div", "tip" + (row.issue ? " warning" : ""));
   if (row.issue) {
     tip.append(el("b", "", t("Review needed. ", "请核对。")), t(...words[row.issue]));
-    if (row.alternatives > 1) tip.append(t(" Matches found: ", " 找到的记录数为 ") + row.alternatives);
+    if (row.alternatives > 1)
+      tip.append(t(" Matches found: ", " 找到的记录数为 ") + row.alternatives);
     if (row.match && row.match.id !== row.id) {
       panel.append(evidence(t("Candidate · ", "候选键 · ") + row.match.id, row.match));
     }
@@ -2231,7 +3326,9 @@ function inspect(row) {
   panel.append(tip);
   localWords(row);
   if (row.edits.length)
-    panel.append(el("p", "extra", t("Metadata edits · ", "书目字段变化 · ") + row.edits.join(", ")));
+    panel.append(
+      el("p", "extra", t("Metadata edits · ", "书目字段变化 · ") + row.edits.join(", ")),
+    );
   if (report.summary.scope === "document" && row.places.length > 8) {
     panel.append(el("p", "extra", t("Total occurrences · ", "总出现次数 · ") + row.places.length));
   }
@@ -2244,7 +3341,10 @@ function outcome() {
       ? t("Restore the original keys", "复原原稿中的引用键")
       : t("Bibliography ready for review", "文献库已准备好");
   $("outcome").textContent = s.review
-    ? t("Check conflicting records, then import the files again.", "核对冲突记录后，请重新导入文件。")
+    ? t(
+        "Check conflicting records, then import the files again.",
+        "核对冲突记录后，请重新导入文件。",
+      )
     : t(
         "Save " +
           s.keys +
@@ -2331,7 +3431,10 @@ async function compare() {
     return;
   }
   if ([a, b, doc].some(tooBig)) {
-    $("fileError").textContent = t("Each input must be at most 16 MiB.", "单个文件不能超过 16 MiB。");
+    $("fileError").textContent = t(
+      "Each input must be at most 16 MiB.",
+      "单个文件不能超过 16 MiB。",
+    );
     return;
   }
   const job = ++runID;
@@ -2378,7 +3481,7 @@ async function compare() {
 $("lang").addEventListener("click", () => {
   zh = !zh;
   updateLocale();
-  render();
+  if ($("draftView").hidden) render();
 });
 $("preview").addEventListener("click", () => {
   if (report.refs) {
@@ -2428,8 +3531,11 @@ $("tryConflict").addEventListener("click", () => {
 });
 for (const btn of document.querySelectorAll(".close"))
   btn.addEventListener("click", () => btn.closest("dialog").close());
-$("guide").addEventListener("click", () => $("help").showModal());
+$("guide").addEventListener("click", () =>
+  ($("draftView").hidden ? $("help") : $("dHelp")).showModal(),
+);
 $("open").addEventListener("click", () => {
+  if (!$("draftView").hidden) return;
   invalidate();
   $("files").showModal();
 });
@@ -2446,7 +3552,11 @@ $("files").addEventListener("close", () => {
 });
 $("run").addEventListener("click", compare);
 $("stats").addEventListener("click", () =>
-  save("papertrail-counts.json", "application/json", JSON.stringify(K.counts(report), null, 2) + "\n"),
+  save(
+    "papertrail-counts.json",
+    "application/json",
+    JSON.stringify(K.counts(report), null, 2) + "\n",
+  ),
 );
 $("offline").addEventListener("click", () =>
   save("papertrail-bridge.html", "text/html;charset=utf-8", appCopy),
@@ -2506,6 +3616,837 @@ window.addEventListener("resize", redraw);
 new ResizeObserver(redraw).observe($("paths"));
 updateLocale();
 demo(hash === "#conflict" || hash === "#conflict-zh", false);
+
+"use strict";
+
+// The library and draft views keep separate selections. A language change
+// never swaps a local upload for an example or drops confirmed pairs.
+(() => {
+  const D = globalThis.PaperDrafts;
+  const pageSize = 5;
+  let active = false,
+    choice = "swap",
+    result,
+    view = "min",
+    rows = [],
+    current = 0,
+    selected = "",
+    words = false;
+  let readJob = 0,
+    selection = 0;
+  const rich = (name, ...children) => {
+    const out = el(name);
+    out.append(...children);
+    return out;
+  };
+  const button = (label, action, cls = "outline") => {
+    const b = el("button", cls, label);
+    b.addEventListener("click", action);
+    return b;
+  };
+  const replace = (id, text) => {
+    $(id).textContent = text;
+  };
+  const pressed = (id, test) => $(id).setAttribute("aria-pressed", String(test));
+  const speak = (message) => replace("dLive", message);
+  const trim = (x, n = 100) => {
+    const s =
+      typeof x === "string"
+        ? x
+            .slice(0, n + 1)
+            .replace(
+              /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069]/gu,
+              " ",
+            )
+        : "";
+    return s.length > n ? s.slice(0, n).replace(/[\ud800-\udbff]$/, "") + "…" : s;
+  };
+  const label = (a, b) => (a ? "A" + a.number : "—") + " → " + (b ? "B" + b.number : "—");
+  const key = (r) => (r.a ? "A" + r.a.number : "B" + r.b.number);
+  const range = (s) => (s.minimum === s.maximum ? String(s.minimum) : s.minimum + "–" + s.maximum);
+  const changes = (status) => ["source", "both", "format"].includes(status);
+  const statusText = (code) =>
+    t(
+      ...{
+        source: ["Source changed", "出处变化"],
+        both: ["Citation changed", "引用有变"],
+        format: ["Annotation changed", "标注变化"],
+        renamed: ["Key only", "仅换键"],
+        same: ["Unchanged", "一致"],
+        added: ["Only in B", "仅见于 B"],
+        removed: ["Only in A", "仅见于 A"],
+        unresolved: ["Check DOI", "待核实"],
+      }[code],
+    );
+  const tone = (code) =>
+    changes(code) ? "alert" : code === "renamed" ? "violet" : code === "same" ? "stable" : "warn";
+  function top() {
+    const s = result.summary,
+      local = choice === "local";
+    replace(
+      "dOrigin",
+      local
+        ? t("Your files · Two drafts", "本地文件 · 两版稿件")
+        : t("Field notes · Two drafts", "码头测量日志 · 稿件对照"),
+    );
+    const head = $("dHeadline");
+    const n = el("strong", "", range(s));
+    const z = s.maximum === 0;
+    if (choice === "swap")
+      head.replaceChildren(
+        t("Same numbers, ", "编号没变，"),
+        n,
+        t(" sources swapped.", " 处引错了。"),
+      );
+    else if (choice === "rekey")
+      head.replaceChildren(
+        t("New keys, ", "键名变了，"),
+        el("strong", "dGreen", t("same sources.", "出处没变。")),
+      );
+    else if (!s.paired)
+      head.replaceChildren(t("No blocks ready to compare.", "没有可直接对照的段落。"));
+    else if (z)
+      head.replaceChildren(
+        t("Paired citations ", "配对段落的引用"),
+        el("strong", "dGreen", t("agree.", "一致。")),
+      );
+    else
+      head.replaceChildren(
+        n,
+        t(s.maximum === 1 ? " block may differ." : " blocks may differ.", " 段引用可能有变。"),
+      );
+    const note = {
+      swap: t(
+        "The printed sentences match byte for byte. Compare the papers behind [1] and [2].",
+        "排版后的两版正文逐字节相同。看一看 [1] 和 [2] 实际指向的两篇论文。",
+      ),
+      rekey: t(
+        "Three citation IDs changed and the paragraphs moved. Each claim still cites the same paper and page.",
+        "三个引用键更名，四段文字调序。逐段核对，引用的论文和页码依然相同。",
+      ),
+      copies: t(
+        "Three identical paragraphs. Compare both possible extremes or confirm a pair you can verify.",
+        "三段正文完全相同。切换两种极端配法，或确认一对有依据的对应关系。",
+      ),
+      local:
+        s.sameUses === null
+          ? t(
+              "Some sources could not be verified. Check all blocks set aside below.",
+              "有出处无法唯一确认，请核对下方暂时搁置的段落。",
+            )
+          : !s.before.uses && !s.after.uses
+            ? t(
+                "No Cite nodes. Check that you exported before citeproc.",
+                "没有检测到引用。请确认在运行 citeproc 前导出了文稿。",
+              )
+            : s.sameUses
+              ? t(
+                  "Each DOI is cited just as often in both drafts. Check the order and annotations below.",
+                  "两版对每个 DOI 的引用次数相同。请逐段查看出处顺序与标注。",
+                )
+              : t(
+                  "Citation counts by DOI differ. Check the paired blocks and any unmatched text.",
+                  "两版对各 DOI 的引用次数不同。请检查配对结果和余下的段落。",
+                ),
+    };
+    replace("dSummary", note[choice]);
+    const counts = $("dStats");
+    counts.replaceChildren();
+    for (const [value, title, code] of [
+      [s.before.uses + " → " + s.after.uses, t("Citations", "两版引用次数"), ""],
+      [s.paired, t("Paired blocks", "已配对段落"), ""],
+      [s.paired ? range(s) : "—", t("Changed", "变化段落"), s.maximum ? "alert" : "stable"],
+    ]) {
+      const cell = el("div", code);
+      cell.append(el("b", "", String(value)), el("span", "", title));
+      counts.append(cell);
+    }
+    for (const [id, kind] of [
+      ["dSwap", "swap"],
+      ["dCopies", "copies"],
+      ["dRekey", "rekey"],
+    ])
+      pressed(id, kind === choice);
+    replace("dWords", words ? t("Hide excerpts", "隐藏原句") : t("Show excerpts", "显示原句"));
+    pressed("dWords", words);
+    $("dSearch").placeholder = t("Block, key, title or DOI", "查找段号、键、题名或 DOI");
+    replace("dMin", t("Fewest · ", "最少 · ") + s.minimum);
+    replace("dMax", t("Most · ", "最多 · ") + s.maximum);
+    pressed("dMin", view === "min");
+    pressed("dMax", view === "max");
+    $("dExtremes").hidden = !s.uncertainGroups;
+    const ambiguity = s.uncertainGroups
+      ? t(
+          `${s.uncertainGroups} groups fit more than one pairing. This is one possible assignment.`,
+          `${s.uncertainGroups} 组有多种配法。当前只展示其中一种。`,
+        )
+      : t(
+          "A and B number only the blocks containing citations.",
+          "A 表示原稿，B 表示修订稿。编号只统计含引用的段落。",
+        );
+    replace("dExplain", ambiguity);
+    $("dReset").hidden = !s.pinned;
+    replace(
+      "dLimitsTitle",
+      s.review
+        ? t("What still needs review", "还要核对什么")
+        : t("No changes in comparable citations", "可比引用一致"),
+    );
+    const warnings = [];
+    if (s.extraBefore || s.extraAfter)
+      warnings.push(
+        t(
+          `Unpaired blocks in A / B · ${s.extraBefore} / ${s.extraAfter}. Check edits and moved citation positions.`,
+          `原稿有 ${s.extraBefore} 段、修订稿有 ${s.extraAfter} 段未配对。请检查改写和引文位置变化。`,
+        ),
+      );
+    if (s.unresolvedBefore || s.unresolvedAfter)
+      warnings.push(
+        t(
+          `Unresolved groups hold ${s.unresolvedBefore} / ${s.unresolvedAfter} blocks in A / B. Check missing IDs and duplicate or absent DOIs.`,
+          `有疑问的组共涉及原稿 ${s.unresolvedBefore} 段、修订稿 ${s.unresolvedAfter} 段。请检查缺失的引用键、重复或缺失的 DOI。`,
+        ),
+      );
+    if (s.pinned)
+      warnings.push(
+        t(
+          `Results assume ${s.pinned} confirmed pair(s).`,
+          `以上结果以已确认的 ${s.pinned} 对段落为前提。`,
+        ),
+      );
+    if (s.uncertainGroups)
+      warnings.push(
+        t(
+          "The interval covers all maximum-size pairings in comparable groups. Verify repeated blocks before accepting a mapping.",
+          "变化范围覆盖可比组中所有尽可能多配对的情况。重复段落需要人工确认。",
+        ),
+      );
+    if (!warnings.length)
+      warnings.push(
+        t(
+          "The comparison covers citation order, DOIs, modes and affixes. Check titles, metadata and support for each claim separately.",
+          "此处核对 DOI、顺序、引文模式和前后缀。题名、元数据和论文能否支持论断仍需另行检查。",
+        ),
+      );
+    replace("dCaution", warnings.join(" "));
+    replace(
+      "dLibrary",
+      s.before.bibliography || s.after.bibliography
+        ? t(
+            "Only supplied libraries are used. Bibliography paths in the drafts were ignored.",
+            "只使用提供的文献库，未读取稿件中的 bibliography 路径。",
+          )
+        : "",
+    );
+  }
+  function search() {
+    const needle = $("dSearch").value.trim().normalize("NFC").toLowerCase();
+    const filter = $("dFilter").value;
+    const matched = new Map();
+    const includes = (ref) => {
+      if (!matched.has(ref))
+        matched.set(
+          ref,
+          [ref.key, ref.doi, trim(ref.title, 4096)].some(
+            (v) => v && v.normalize("NFC").toLowerCase().includes(needle),
+          ),
+        );
+      return matched.get(ref);
+    };
+    const fits = (prefix, b) =>
+      b &&
+      (prefix + b.number === needle || b.sites.some((s) => s.items.some((x) => includes(x.ref))));
+    rows = result[view].filter((row) => {
+      const { a, b, status, group, fixed } = row;
+      const extra = status === "added" || status === "removed";
+      if (
+        (filter === "changed" && !changes(status)) ||
+        (filter === "attention" &&
+          !(changes(status) || extra || group.blocked || (group.ambiguous && !fixed))) ||
+        (filter === "extra" && !extra) ||
+        (filter === "renamed" && status !== "renamed") ||
+        (filter === "fixed" && !fixed)
+      )
+        return false;
+      return !needle || fits("a", a) || fits("b", b);
+    });
+    const n = rows.findIndex((x) => key(x) === selected);
+    if (n >= 0) current = Math.floor(n / pageSize);
+    current = Math.min(Math.max(0, Math.ceil(rows.length / pageSize) - 1), current);
+    if (n < 0) {
+      selected = rows.length ? key(rows[current * pageSize]) : "";
+      selection = 0;
+    }
+    draw();
+  }
+  function quote(block) {
+    if (!words || !block?.context) return null;
+    const { before, after } = block.context;
+    if (!before && !after) return null;
+    const out = el("span", "dQuote");
+    out.dir = "auto";
+    const mark =
+      choice === "swap" ? "[" + block.number + (block.number < 3 ? ", p. 8" : "") + "]" : "[…]";
+    out.append(before ? before + " " : "", el("span", "dMarker", mark), after ? " " + after : "");
+    return out;
+  }
+  function line(block) {
+    if (!block) return el("span", "dGhost", "—");
+    const x = block.sites[0].items[0],
+      ref = x.ref;
+    const n = block.sites.reduce((sum, s) => sum + s.items.length, 0);
+    const short = el("span", "dRef");
+    const text = trim(ref.title || ref.doi || ref.key, 76);
+    const title = el("span", "", text);
+    title.dir = "auto";
+    short.append(el("code", "", trim(ref.key, 42) + (n > 1 ? " +" + (n - 1) : "")), title);
+    return short;
+  }
+  function draw() {
+    const holder = $("dRows");
+    holder.replaceChildren();
+    const showing = rows.slice(current * pageSize, (current + 1) * pageSize);
+    $("dEmpty").hidden = !!showing.length;
+    for (const row of showing) {
+      const { a, b, status, group, fixed } = row;
+      const item = button(
+        "",
+        () => {
+          selected = key(row);
+          selection = 0;
+          for (const n of holder.children) n.setAttribute("aria-pressed", String(n === item));
+          inspect(row);
+          if (matchMedia("(max-width: 924px)").matches) $("dReason").focus();
+          else speak(label(a, b) + " · " + statusText(status));
+        },
+        "dRow " + tone(status),
+      );
+      item.setAttribute("aria-pressed", String(selected === key(row)));
+      const flag = fixed
+        ? t("Confirmed", "已确认")
+        : group.ambiguous
+          ? t("Possible pair", "一种配法")
+          : "";
+      const stripe = el("span", "dStripe");
+      stripe.append(el("span", "tiny", label(a, b)), el("span", "dStatus", statusText(status)));
+      if (flag) stripe.append(el("span", "dFlag", flag));
+      item.append(stripe);
+      const words = quote(a || b);
+      if (words) item.append(words);
+      const refs = el("span", "dRefs");
+      const arrow = el("span", "dArrow", "→");
+      arrow.setAttribute("aria-hidden", "true");
+      refs.append(line(a), arrow, line(b));
+      item.append(refs);
+      holder.append(item);
+    }
+    $("dPager").hidden = rows.length <= pageSize;
+    $("dPrev").disabled = current === 0;
+    $("dNext").disabled = (current + 1) * pageSize >= rows.length;
+    replace(
+      "dPage",
+      `${current * pageSize + 1}–${current * pageSize + showing.length} / ${rows.length}`,
+    );
+    inspect(showing.find((x) => key(x) === selected));
+  }
+  function annotation(x) {
+    const mode = {
+      NormalCitation: t("Normal", "常规"),
+      AuthorInText: t("Author in text", "作者在正文中"),
+      SuppressAuthor: t("Author omitted", "省略作者"),
+    }[x.mode];
+    const text = (nodes) =>
+      nodes
+        .map((node) => {
+          if (node?.t === "Str" && typeof node.c === "string") return node.c;
+          if (["Space", "SoftBreak", "LineBreak"].includes(node?.t)) return " ";
+          return "…";
+        })
+        .join("");
+    if (!x.prefix.length && !x.suffix.length) return mode;
+    if (!words) return mode + t(" · affix hidden", " · 前后缀已隐藏");
+    return mode + "  ·  " + trim(text(x.prefix) + "@" + x.ref.key + text(x.suffix), 250);
+  }
+  function paper(prefix, entry) {
+    const section = el("div", "dPaper");
+    const heading = el("div", "tiny", prefix);
+    section.append(heading);
+    if (!entry) {
+      section.append(el("p", "dNote", t("No corresponding citation here.", "此处没有对应引文。")));
+      return section;
+    }
+    const { ref } = entry;
+    const title = el("h3", "", trim(ref.title, 350) || t("No title", "无题名"));
+    title.dir = "auto";
+    heading.append(el("code", "", ref.key));
+    section.append(title, el("code", "dDOI", ref.doi || "—"), el("p", "dNote", annotation(entry)));
+    if (ref.problem) {
+      section.append(
+        el(
+          "p",
+          "dTrouble",
+          t(
+            ...{
+              missing: ["ID absent from the library", "库中没有此键"],
+              doi: ["No supported DOI", "缺少可识别的 DOI"],
+              multiple: ["Several entries have this DOI", "库中有多个条目使用此 DOI"],
+            }[ref.problem],
+          ),
+        ),
+      );
+    }
+    return section;
+  }
+  function apply(next) {
+    result = D.match(result, next);
+    if (!result.summary.uncertainGroups) view = "min";
+    selection = 0;
+    top();
+    search();
+    const text =
+      t("Confirmed pairs · ", "已确认配对 · ") +
+      result.pins.length +
+      t(". Changed blocks · ", "　变化段落 · ") +
+      range(result.summary);
+    speak(text);
+    $("dReason").focus();
+  }
+  function pairControl(row, area) {
+    const { group: g, fixed, a, b } = row;
+    if (g.blocked || (!g.ambiguous && !fixed)) return;
+    const panel = el("div", "dConfirm");
+    panel.append(
+      el(
+        "h3",
+        "",
+        fixed
+          ? t("Confirmed pair", "已确认的配对")
+          : t("Recognize this paragraph?", "能确认这两段吗？"),
+      ),
+    );
+    if (fixed) {
+      panel.append(
+        button(t("Undo ", "取消确认 ") + label(a, b), () =>
+          apply(result.pins.filter(([i]) => i !== a.number)),
+        ),
+      );
+    } else {
+      panel.append(
+        el(
+          "p",
+          "dHint",
+          t(
+            "Only confirm a pair when you have evidence beyond the text. Use the cited block numbers.",
+            "仅在有其他依据时确认。请填写两版中含引用的段落编号。",
+          ),
+        ),
+      );
+      const inputs = el("div", "buttons");
+      const field = (side, value, total) => {
+        const id = "dPick" + side,
+          input = el("input");
+        input.type = "number";
+        input.min = "1";
+        input.max = String(total);
+        input.id = id;
+        input.value = value ? String(value.number) : "";
+        input.inputMode = "numeric";
+        const name = el("label", "", side);
+        name.htmlFor = id;
+        inputs.append(name, input);
+        return input;
+      };
+      const x = field("A", a, result.left.blocks.length),
+        y = field("B", b, result.right.blocks.length);
+      const error = el("p", "dTrouble");
+      error.setAttribute("role", "alert");
+      inputs.append(
+        button(
+          t("Confirm pair", "确认配对"),
+          () => {
+            const i = x.valueAsNumber,
+              j = y.valueAsNumber;
+            if (
+              !Number.isSafeInteger(i) ||
+              !Number.isSafeInteger(j) ||
+              !g.before.some((v) => v.number === i) ||
+              !g.after.some((v) => v.number === j)
+            ) {
+              error.textContent = t(
+                "Use two numbers from this group of matching paragraphs.",
+                "请在本组相同段落中选取两个编号。",
+              );
+              return;
+            }
+            if (result.pins.some(([p, q]) => p === i || q === j)) {
+              error.textContent = t(
+                "One of these blocks is already paired. Undo it first.",
+                "其中一段已确认配对，请先取消对应的确认。",
+              );
+              return;
+            }
+            selected = "A" + i;
+            apply([...result.pins, [i, j]]);
+          },
+          "filled",
+        ),
+      );
+      panel.append(inputs, error);
+    }
+    area.append(panel);
+  }
+  function inspect(row) {
+    const area = $("dFocus");
+    area.replaceChildren();
+    replace("dPair", row ? label(row.a, row.b) : "");
+    $("dBack").hidden = !row;
+    if (!row) {
+      area.append(
+        el(
+          "p",
+          "dHint",
+          t("Choose a block to inspect its references.", "选择一个段落，查看引用的文献。"),
+        ),
+      );
+      return;
+    }
+    const { a, b, status, group: g } = row;
+    const messages = {
+      source: t("At least one position cites a different DOI.", "至少一个位置的 DOI 换了。"),
+      both: t(
+        "Check the order, number of cited papers and annotations.",
+        "请检查文献顺序、数量和标注。",
+      ),
+      format: t(
+        "Same DOI sequence. Check mode, prefix or locator.",
+        "DOI 顺序相同。请检查引文模式、前缀或页码。",
+      ),
+      renamed: t(
+        "Different keys lead to the same DOIs in the same order.",
+        "引用键有变，DOI 和顺序相同。",
+      ),
+      same: t("The keys, DOIs, modes and annotations agree.", "引用键、DOI、模式和标注一致。"),
+      removed: t("No partner in B under this pairing.", "此配法下在 B 中没有对应段。"),
+      added: t("No partner in A under this pairing.", "此配法下在 A 中没有对应段。"),
+      unresolved: t(
+        "A key in this group lacks a unique DOI. No pair was assumed.",
+        "本组含未能唯一确认 DOI 的引用键，暂不配对。",
+      ),
+    };
+    const message = el("div", "dDiagnosis " + tone(status));
+    message.append(el("b", "", statusText(status)), el("span", "", messages[status]));
+    area.append(message);
+    const slots = [];
+    for (let i = 0; i < Math.max(a?.sites.length || 0, b?.sites.length || 0); i++) {
+      const l = a?.sites[i]?.items || [],
+        r = b?.sites[i]?.items || [];
+      for (let j = 0; j < Math.max(l.length, r.length); j++) {
+        const x = l[j],
+          y = r[j];
+        slots.push({
+          i,
+          j,
+          x,
+          y,
+          different:
+            !x ||
+            !y ||
+            x.ref.doi !== y.ref.doi ||
+            x.mode !== y.mode ||
+            JSON.stringify(x.prefix) !== JSON.stringify(y.prefix) ||
+            JSON.stringify(x.suffix) !== JSON.stringify(y.suffix),
+        });
+      }
+    }
+    if (selection >= slots.length) selection = 0;
+    if (selection === 0 && slots.length > 1 && changes(status) && selectedSlotRow !== row) {
+      selection = Math.max(
+        0,
+        slots.findIndex((x) => x.different),
+      );
+    }
+    selectedSlotRow = row;
+    const { x, y, i, j } = slots[selection];
+    if (slots.length > 1) {
+      const toolbar = el("div", "dSlot bar");
+      const move = (step) => {
+        selection += step;
+        inspect(row);
+        $("dReason").focus();
+      };
+      const prev = button(t("Previous", "上一条"), () => move(-1));
+      const next = button(t("Next", "下一条"), () => move(1));
+      prev.disabled = selection === 0;
+      next.disabled = selection === slots.length - 1;
+      toolbar.append(prev, el("span", "tiny", selection + 1 + " / " + slots.length), next);
+      area.append(
+        toolbar,
+        el(
+          "p",
+          "dHint",
+          t(`Site ${i + 1}, item ${j + 1}`, `第 ${i + 1} 处引用，第 ${j + 1} 条文献`),
+        ),
+      );
+    }
+    const papers = el("div", "dPapers");
+    if (a) papers.append(paper(t("A · Original", "A · 原稿"), x));
+    if (b) papers.append(paper(t("B · Revision", "B · 修订稿"), y));
+    area.append(papers);
+    if (choice === "swap" && a?.number <= 2) {
+      const note = el("div", "dProof");
+      note.append(
+        el("b", "", t("Both drafts print ", "两版均显示 ") + `[${a.number}, p. 8]`),
+        el(
+          "p",
+          "",
+          t(
+            "The numeric style assigns labels in order of first use. The references at the end changed.",
+            "数字样式按首次引用顺序编号，文末参考文献已变化。",
+          ),
+        ),
+      );
+      area.append(note);
+    }
+    if (g.ambiguous || row.fixed)
+      area.append(
+        el(
+          "p",
+          "dNote",
+          t("This group · ", "本组 · ") +
+            g.before.length +
+            " / " +
+            g.after.length +
+            t(" blocks · changes ", " 段 · 变化 ") +
+            range(g),
+        ),
+      );
+    pairControl(row, area);
+  }
+  let selectedSlotRow = null;
+  function resetSearch() {
+    current = 0;
+    selected = "";
+    selection = 0;
+    selectedSlotRow = null;
+    $("dSearch").value = "";
+    $("dFilter").value = "all";
+  }
+  function present(r, kind) {
+    choice = kind;
+    result = r;
+    view = "min";
+    words = kind !== "local";
+    resetSearch();
+    top();
+    search();
+  }
+  function example(kind) {
+    const file = (name) => examples.drafts[name + (zh ? "-zh" : "")];
+    const [one, two] =
+      kind === "copies"
+        ? ["copies", "revised"]
+        : ["before", kind === "rekey" ? "rekeyed" : "after"];
+    return D.compare(
+      file(one),
+      file(two),
+      examples.original,
+      kind === "rekey" ? examples.updated : undefined,
+    );
+  }
+  function route() {
+    const viewName = active
+      ? { copies: "copies", rekey: "rekey", swap: "drafts", local: "drafts" }[choice]
+      : mode === "conflict"
+        ? "conflict"
+        : "keys";
+    const place = "#" + viewName + (zh ? "-zh" : "");
+    if (location.hash !== place) {
+      try {
+        history.replaceState(null, "", place);
+      } catch {
+        /* An embedded copy may disallow URL changes. */
+      }
+    }
+  }
+  function shell() {
+    $("draftView").hidden = !active;
+    $("keyView").hidden = active;
+    $("keySkip").hidden = active;
+    $("dSkip").hidden = !active;
+    $("sample").hidden = active;
+    $("problem").hidden = active;
+    replace("dSwitch", active ? t("Check keys", "核对引用键") : t("Compare drafts", "对照稿件"));
+    $("dSwitch").setAttribute("aria-controls", active ? "keyView" : "draftView");
+    if (active) document.title = "PaperTrail Bridge · " + t("Compare drafts", "稿件对照");
+  }
+  const ids = ["dA", "dB", "dOld", "dNew"];
+  function invalidateFiles() {
+    readJob++;
+    $("dRun").disabled = false;
+    $("dRemove").hidden = !$("dNew").files.length;
+    replace("dError", "");
+  }
+  $("open").addEventListener("click", () => {
+    if (!active) return;
+    invalidateFiles();
+    $("dFiles").showModal();
+  });
+  for (const id of ids) $(id).addEventListener("change", invalidateFiles);
+  $("dFiles").addEventListener("close", () => {
+    for (const id of ids) $(id).value = "";
+    invalidateFiles();
+  });
+  $("dRemove").addEventListener("click", () => {
+    $("dNew").value = "";
+    invalidateFiles();
+    $("dNew").focus();
+  });
+  $("dRun").addEventListener("click", async () => {
+    const files = ids.map((k) => $(k).files[0]);
+    if (files.slice(0, 3).some((x) => !x)) {
+      replace(
+        "dError",
+        t("Select both drafts and the first library.", "请选择两份稿件和原稿文献库。"),
+      );
+      return;
+    }
+    if (files.some(tooBig)) {
+      replace("dError", t("Each file must be at most 16 MiB.", "每个文件不能超过 16 MiB。"));
+      return;
+    }
+    const job = ++readJob,
+      valid = () => job === readJob && $("dFiles").open;
+    $("dRun").disabled = true;
+    replace("dError", t("Reading files…", "正在读取文件…"));
+    let stage = 0;
+    try {
+      const inputs = [];
+      for (const f of files) {
+        if (!f) continue;
+        const bytes = await f.arrayBuffer();
+        if (!valid()) return;
+        inputs.push(K.decode(bytes));
+        stage++;
+      }
+      stage = files.length;
+      const report = D.compare(...inputs);
+      if (!valid()) return;
+      present(report, "local");
+      $("dFiles").close();
+      route();
+      $("dHeadline").focus();
+    } catch (e) {
+      if (!valid()) return;
+      stage = e.fileIndex ?? stage;
+      const name =
+        stage < files.length
+          ? document.querySelector('label[for="' + ids[stage] + '"]').textContent + " · "
+          : "";
+      replace(
+        "dError",
+        name + (e.zh ? t(e.message, e.zh) : t("Could not read these files.", "无法读取所选文件。")),
+      );
+    } finally {
+      if (valid()) $("dRun").disabled = false;
+    }
+  });
+  $("dSwitch").addEventListener("click", () => {
+    active = !active;
+    updateLocale();
+    shell();
+    if (active) {
+      if (!result) present(example("swap"), "swap");
+      else {
+        top();
+        search();
+      }
+    } else render();
+    route();
+    $(active ? "dHeadline" : "title").focus();
+  });
+  $("lang").addEventListener("click", () => {
+    shell();
+    if (result && choice !== "local") result = D.match(example(choice), result.pins);
+    if (active) {
+      top();
+      search();
+    }
+    route();
+  });
+  for (const [id, kind] of [
+    ["dSwap", "swap"],
+    ["dCopies", "copies"],
+    ["dRekey", "rekey"],
+  ]) {
+    $(id).addEventListener("click", () => {
+      present(example(kind), kind);
+      route();
+      speak($("dHeadline").textContent);
+    });
+  }
+  $("dWords").addEventListener("click", () => {
+    words = !words;
+    top();
+    draw();
+  });
+  for (const name of ["min", "max"])
+    $(name === "min" ? "dMin" : "dMax").addEventListener("click", () => {
+      view = name;
+      selection = 0;
+      top();
+      search();
+      speak($("dExplain").textContent + " " + range(result.summary));
+    });
+  function filter() {
+    current = 0;
+    selected = "";
+    selection = 0;
+    search();
+    speak(t("Blocks shown · ", "显示段落 · ") + rows.length);
+  }
+  $("dSearch").addEventListener("input", filter);
+  $("dFilter").addEventListener("change", filter);
+  $("dClear").addEventListener("click", () => {
+    resetSearch();
+    search();
+    $("dSearch").focus();
+  });
+  for (const [id, delta] of [
+    ["dPrev", -1],
+    ["dNext", 1],
+  ])
+    $(id).addEventListener("click", () => {
+      current += delta;
+      selection = 0;
+      selected = key(rows[current * pageSize]);
+      draw();
+      $("dMapTitle").focus();
+    });
+  $("dBack").addEventListener("click", () =>
+    $("dRows").querySelector('[aria-pressed="true"]')?.focus(),
+  );
+  $("dReset").addEventListener("click", () => {
+    resetSearch();
+    apply([]);
+  });
+  function exportJSON(name, value) {
+    save(name, "application/json", JSON.stringify(value, null, 2) + "\n");
+    speak(t("Prepared ", "已准备 ") + name);
+  }
+  $("dCounts").addEventListener("click", () => exportJSON("draft-counts.json", D.counts(result)));
+  $("dPrivate").addEventListener("click", () => $("dExport").showModal());
+  $("dSave").addEventListener("click", () => {
+    exportJSON("draft-pairings.json", D.details(result));
+    $("dExport").close();
+  });
+  const start = hash.replace(/-zh$/, "");
+  if (["#drafts", "#copies", "#rekey"].includes(start)) {
+    active = true;
+    const kind = start === "#copies" ? "copies" : start === "#rekey" ? "rekey" : "swap";
+    shell();
+    present(example(kind), kind);
+  }
+})();
 
 })();
 </script>

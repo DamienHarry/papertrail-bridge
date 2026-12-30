@@ -1,0 +1,71 @@
+<div id="draftView" hidden>
+  <section class="dHero" aria-labelledby="dHeadline">
+    <div>
+      <div class="eyebrow"><span class="dot"></span><span id="dOrigin"></span></div>
+      <h1 id="dHeadline" tabindex="-1"></h1>
+      <p id="dSummary"></p>
+    </div>
+    <div class="dStats" id="dStats"></div>
+  </section>
+  <div class="dPick bar">
+    <div class="buttons">
+      <span class="tiny" id="dSampleName" data-zh="试用示例">Examples</span>
+      <div class="modes" role="group" aria-labelledby="dSampleName">
+        <button id="dSwap" data-zh="编号没变">Same numbers</button>
+        <button id="dCopies" data-zh="重复段落">Repeated text</button>
+        <button id="dRekey" data-zh="改键和调序">Rekey &amp; move</button>
+      </div>
+    </div>
+    <button id="dWords" class="plain" aria-pressed="false"></button>
+  </div>
+  <div class="dColumns">
+    <section class="panel dList" aria-labelledby="dMapTitle">
+      <div class="bar">
+        <h2 id="dMapTitle" tabindex="-1" data-zh="逐段对照">Cited blocks</h2>
+        <div id="dExtremes" class="modes" role="group" aria-labelledby="dMapTitle">
+          <button id="dMin"></button>
+          <button id="dMax"></button>
+        </div>
+      </div>
+      <p class="dHint" id="dExplain"></p>
+      <div class="filter">
+        <label for="dSearch" class="sr" data-zh="按编号、引用键、题名或 DOI 查找">Block, key, title or DOI</label>
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 5 5"/></svg>
+          <input type="search" id="dSearch" maxlength="150" autocomplete="off" spellcheck="false">
+        </div>
+        <label for="dFilter" class="sr" data-zh="筛选段落">Filter blocks</label>
+        <select id="dFilter">
+          <option value="all" data-zh="全部段落">All blocks</option>
+          <option value="changed" data-zh="出处或标注变化">Changed</option>
+          <option value="attention" data-zh="待复核">To review</option>
+          <option value="extra" data-zh="未配对">Unpaired</option>
+          <option value="renamed" data-zh="仅换键">Key only</option>
+          <option value="fixed" data-zh="已确认配对">Confirmed</option>
+        </select>
+      </div>
+      <div id="dRows"></div>
+      <div id="dEmpty"><p data-zh="没有可显示的段落。">No blocks to show.</p><button id="dClear" class="outline" data-zh="清除筛选">Clear filters</button></div>
+      <div id="dPager" class="pager">
+        <button id="dPrev" class="outline" data-zh="上一页">Previous</button><span id="dPage"></span><button id="dNext" class="outline" data-zh="下一页">Next</button>
+      </div>
+    </section>
+    <section class="panel dEvidence" aria-labelledby="dReason">
+      <div class="bar">
+        <h2 id="dReason" tabindex="-1" data-zh="核对出处">Trace the sources</h2>
+        <span id="dPair" class="tiny"></span>
+      </div>
+      <div id="dFocus"></div>
+      <button class="plain" id="dBack" data-zh="↑ 回到选中段落">↑ Back to selected block</button>
+    </section>
+  </div>
+  <section id="dLimits" class="actions" aria-labelledby="dLimitsTitle">
+    <div><h2 id="dLimitsTitle"></h2><p id="dCaution"></p><p id="dLibrary"></p></div>
+    <div class="buttons">
+      <button id="dReset" class="plain" data-zh="取消全部配对确认">Clear confirmations</button>
+      <button id="dCounts" class="outline" data-zh="导出统计">Save counts</button>
+      <button id="dPrivate" class="filled" data-zh="导出配对明细">Export pairings</button>
+    </div>
+  </section>
+  <p role="status" id="dLive" class="sr"></p>
+</div>

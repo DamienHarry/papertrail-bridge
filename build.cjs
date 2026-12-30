@@ -11,8 +11,16 @@ function build() {
       JSON.parse(read("examples/keys/" + name + ".json")),
     ]),
   );
+  examples.drafts = Object.fromEntries(
+    ["before", "after", "copies", "revised", "rekeyed"].flatMap((name) =>
+      ["", "-zh"].map((lang) => [
+        name + lang,
+        JSON.parse(read("examples/drafts/" + name + lang + ".json")),
+      ]),
+    ),
+  );
   const demo = JSON.stringify(examples).replaceAll("<", "\\u003c");
-  const css = "\n" + read("src/style.css");
+  const css = "\n" + read("src/style.css") + "\n" + read("src/draft-view.css");
   const js = [
     "\n/*",
     read("LICENSE"),
@@ -20,15 +28,26 @@ function build() {
     "(() => {",
     '"use strict";',
     read("src/keys.js"),
+    read("src/drafts.js"),
     "const examples = " + demo + ";",
     read("src/app.js"),
+    read("src/draft-view.js"),
     "})();\n",
   ].join("\n");
-  if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw Error("Unexpected tag in bundled source");
-  const values = { CSS: css, CSS_HASH: hash(css), JS: js, JS_HASH: hash(js) };
+  if (/<\/script/i.test(js) || /<\/style/i.test(css))
+    throw Error("Unexpected tag in bundled source");
+  const values = {
+    CSS: css,
+    CSS_HASH: hash(css),
+    JS: js,
+    JS_HASH: hash(js),
+    DRAFT_VIEW: read("src/draft-view.html"),
+    DRAFT_DIALOGS: read("src/draft-dialogs.html"),
+  };
   const template = read("src/index.html");
   for (const key of Object.keys(values)) {
-    if (template.split("@@" + key + "@@").length !== 2) throw Error("Expected one marker for " + key);
+    if (template.split("@@" + key + "@@").length !== 2)
+      throw Error("Expected one marker for " + key);
   }
   return template.replace(/@@([A-Z_]+)@@/g, (_, k) => values[k]);
 }

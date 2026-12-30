@@ -1,0 +1,39 @@
+<dialog id="dFiles" aria-labelledby="dFilesTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="dFilesTitle" data-zh="对照两版稿件">Compare two drafts</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <p data-zh="选取两版运行 citeproc 前的 Pandoc JSON，再提供原稿的 CSL JSON 文献库。修订稿沿用原库时，第四项留空。每份最多 16 MiB。">Choose two Pandoc JSON documents before citeproc and a CSL JSON library with DOIs. Leave the fourth field empty to reuse the library. Each file may be up to 16 MiB.</p>
+    <div class="pick"><label for="dA" data-zh="A　原稿 JSON">A　Original draft</label><input type="file" accept=".json,application/json" id="dA"></div>
+    <div class="pick"><label for="dB" data-zh="B　修订稿 JSON">B　Revised draft</label><input type="file" accept=".json,application/json" id="dB"></div>
+    <div class="pick"><label for="dOld" data-zh="原稿文献库">Original library</label><input type="file" accept=".json,.csljson,application/json" id="dOld"></div>
+    <div class="pick"><label for="dNew" data-zh="修订稿文献库（可选）">Revised library (optional)</label><input type="file" accept=".json,.csljson,application/json" id="dNew"></div>
+    <button id="dRemove" class="plain" data-zh="沿用原稿的文献库">Use the original library</button>
+    <details><summary data-zh="转换 Markdown 和 BibLaTeX">Convert Markdown and BibLaTeX</summary>
+      <p data-zh="使用本机安装的 Pandoc 3。只处理你信任的文件。">Use your local Pandoc 3 with trusted files.</p>
+      <pre>pandoc --sandbox -f markdown -t json before.md -o before.json
+pandoc --sandbox -f markdown -t json after.md -o after.json
+pandoc --sandbox -f biblatex -t csljson library.bib -o library.json</pre>
+    </details>
+    <p id="dError" role="alert"></p>
+    <div class="buttons end"><button id="dRun" class="filled" data-zh="对照稿件">Compare drafts</button></div>
+  </div>
+</dialog>
+<dialog id="dHelp" aria-labelledby="dHelpTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="dHelpTitle" data-zh="看懂两版引文">Reading the comparison</h2><button class="plain close" data-zh="关闭">Close</button></div>
+    <ol>
+      <li data-zh="A、B 后的编号只数含引用的文本块。工具按整段结构和引用位置配对，允许整段移动。改写正文或移动引用位置会留下未配对段落。">A and B count cited blocks only. Matching uses block structure, prose and citation positions. Whole paragraphs can move. Rewriting text or moving a citation can leave blocks unmatched.</li>
+      <li data-zh="比较各处 DOI 的次序、引文模式和前后缀，含页码。独立更名不算变化。不会判断论文是否支持论断，也不检查作者或题名。">Inspect ordered DOIs, citation modes and affixes, including pages. A renamed key alone does not count. This cannot judge whether the source supports the claim or verify its metadata.</li>
+      <li data-zh="重复段落可能有多种配法。两端示例都尽量多配对。确认有依据的对应关系后，查看更新的范围。即便范围为零，具体配法仍可能不唯一。">Repeated blocks may fit in several ways. Both examples pair as many as possible. Confirm a correspondence you can verify to narrow the range. Even a zero range may admit several pairings.</li>
+      <li data-zh="如果一个键无法解析为唯一 DOI，与其正文结构相同的整组暂不配对。段落编号、标题与章节不参与段落间的配对。">If one key lacks a unique DOI, its entire group awaits review. A paragraph's position and enclosing section do not determine its partner.</li>
+    </ol>
+    <p data-zh="本地稿件默认隐藏原句。导出的统计不带键或 DOI。配对明细含键和 DOI，两种格式都不含原句、题名和页码文字。">Local excerpts start hidden. Counts omit IDs and DOIs. Pairings include both. Neither export includes sentences, titles or locator text.</p>
+    <div class="buttons end"><button class="filled close" data-zh="返回对照">Back to drafts</button></div>
+  </div>
+</dialog>
+<dialog id="dExport" aria-labelledby="dExportTitle">
+  <div class="dialogBody">
+    <div class="bar"><h2 id="dExportTitle" data-zh="保存私人配对明细">Save private pairings</h2><button class="plain close" data-zh="取消">Cancel</button></div>
+    <p data-zh="JSON 含两版全部引用键、DOI、段落编号、已确认的对应关系及两套完整配法。筛选或隐藏原句不会删减这些字段。分享前请检查。">The JSON includes all cited IDs, DOIs, block numbers, confirmed pairs and both complete pairings. Filters and excerpt visibility do not remove these fields. Review it before sharing.</p>
+    <div class="buttons end"><button id="dSave" class="filled" data-zh="保存私人 JSON">Save private JSON</button></div>
+  </div>
+</dialog>

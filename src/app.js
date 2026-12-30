@@ -181,7 +181,10 @@ function intro() {
           (s.keys === 1 ? " key. " : " keys. "),
         "共 " + s.citations + " 处引用，使用 " + s.keys + " 个键。",
       )
-    : t(s.keys + (s.keys === 1 ? " original ID. " : " original IDs. "), "共 " + s.keys + " 个旧键。");
+    : t(
+        s.keys + (s.keys === 1 ? " original ID. " : " original IDs. "),
+        "共 " + s.keys + " 个旧键。",
+      );
   const action = s.missing
     ? t("Some keys no longer resolve.", "部分旧键已缺失。")
     : s.review
@@ -247,7 +250,8 @@ function filterRows(fresh = false) {
   shown = criteria.slice(page * size, page * size + size);
   if (fresh || !shown.some((r) => r.id === selected)) {
     selected =
-      (shown.find((r) => r.issue) || shown.find((r) => r.status !== "sameDOI") || shown[0])?.id || "";
+      (shown.find((r) => r.issue) || shown.find((r) => r.status !== "sameDOI") || shown[0])?.id ||
+      "";
   }
   refreshButtons();
   chart();
@@ -283,7 +287,10 @@ function pair(row, active) {
   meta.append(el("span", "key", row.id));
   const count =
     report.summary.citations !== null
-      ? t(row.places.length + (row.places.length === 1 ? " use" : " uses"), row.places.length + " 处")
+      ? t(
+          row.places.length + (row.places.length === 1 ? " use" : " uses"),
+          row.places.length + " 处",
+        )
       : t("Source", "原文献");
   meta.append(
     el("span", "mentions" + (row.issue ? " issue" : ""), row.issue ? t("Review", "需核对") : count),
@@ -334,9 +341,14 @@ function draw() {
   holder.replaceChildren();
   const bbox = holder.getBoundingClientRect();
   if (!bbox.width || !bbox.height) return;
-  const paths = svg("svg", { viewBox: "0 0 " + bbox.width + " " + bbox.height, "aria-hidden": "true" });
+  const paths = svg("svg", {
+    viewBox: "0 0 " + bbox.width + " " + bbox.height,
+    "aria-hidden": "true",
+  });
   const elements = [...$("rows").children];
-  for (const row of [...shown].sort((a, b) => Number(a.id === selected) - Number(b.id === selected))) {
+  for (const row of [...shown].sort(
+    (a, b) => Number(a.id === selected) - Number(b.id === selected),
+  )) {
     if (row.issue) continue;
     const dest = shown.findIndex((x) => x.id === (preview ? row.id : row.match.id));
     if (dest < 0) continue;
@@ -438,14 +450,21 @@ function inspect(row) {
   if (!row) {
     $("focus").textContent = t("No key selected", "没有选中的键");
     panel.append(
-      el("p", "meta", t("Change the filter or search text to see records.", "请调整筛选或搜索内容。")),
+      el(
+        "p",
+        "meta",
+        t("Change the filter or search text to see records.", "请调整筛选或搜索内容。"),
+      ),
     );
     return;
   }
   $("focus").textContent = row.id;
   const places = row.places.slice(0, 8).join(t(", ", "、")) + (row.places.length > 8 ? "…" : "");
   const msg = row.places.length
-    ? t((row.places.length === 1 ? "Citation group " : "Citation groups ") + places, "引用组 " + places)
+    ? t(
+        (row.places.length === 1 ? "Citation group " : "Citation groups ") + places,
+        "引用组 " + places,
+      )
     : t("Original library key", "原文献库中的键");
   panel.append(el("p", "meta", msg), evidence(t("Original paper", "原来引用的论文"), row.old));
   const restored = preview && row.match;
@@ -461,7 +480,8 @@ function inspect(row) {
   const tip = el("div", "tip" + (row.issue ? " warning" : ""));
   if (row.issue) {
     tip.append(el("b", "", t("Review needed. ", "请核对。")), t(...words[row.issue]));
-    if (row.alternatives > 1) tip.append(t(" Matches found: ", " 找到的记录数为 ") + row.alternatives);
+    if (row.alternatives > 1)
+      tip.append(t(" Matches found: ", " 找到的记录数为 ") + row.alternatives);
     if (row.match && row.match.id !== row.id) {
       panel.append(evidence(t("Candidate · ", "候选键 · ") + row.match.id, row.match));
     }
@@ -482,7 +502,9 @@ function inspect(row) {
   panel.append(tip);
   localWords(row);
   if (row.edits.length)
-    panel.append(el("p", "extra", t("Metadata edits · ", "书目字段变化 · ") + row.edits.join(", ")));
+    panel.append(
+      el("p", "extra", t("Metadata edits · ", "书目字段变化 · ") + row.edits.join(", ")),
+    );
   if (report.summary.scope === "document" && row.places.length > 8) {
     panel.append(el("p", "extra", t("Total occurrences · ", "总出现次数 · ") + row.places.length));
   }
@@ -495,7 +517,10 @@ function outcome() {
       ? t("Restore the original keys", "复原原稿中的引用键")
       : t("Bibliography ready for review", "文献库已准备好");
   $("outcome").textContent = s.review
-    ? t("Check conflicting records, then import the files again.", "核对冲突记录后，请重新导入文件。")
+    ? t(
+        "Check conflicting records, then import the files again.",
+        "核对冲突记录后，请重新导入文件。",
+      )
     : t(
         "Save " +
           s.keys +
@@ -582,7 +607,10 @@ async function compare() {
     return;
   }
   if ([a, b, doc].some(tooBig)) {
-    $("fileError").textContent = t("Each input must be at most 16 MiB.", "单个文件不能超过 16 MiB。");
+    $("fileError").textContent = t(
+      "Each input must be at most 16 MiB.",
+      "单个文件不能超过 16 MiB。",
+    );
     return;
   }
   const job = ++runID;
@@ -629,7 +657,7 @@ async function compare() {
 $("lang").addEventListener("click", () => {
   zh = !zh;
   updateLocale();
-  render();
+  if ($("draftView").hidden) render();
 });
 $("preview").addEventListener("click", () => {
   if (report.refs) {
@@ -679,8 +707,11 @@ $("tryConflict").addEventListener("click", () => {
 });
 for (const btn of document.querySelectorAll(".close"))
   btn.addEventListener("click", () => btn.closest("dialog").close());
-$("guide").addEventListener("click", () => $("help").showModal());
+$("guide").addEventListener("click", () =>
+  ($("draftView").hidden ? $("help") : $("dHelp")).showModal(),
+);
 $("open").addEventListener("click", () => {
+  if (!$("draftView").hidden) return;
   invalidate();
   $("files").showModal();
 });
@@ -697,7 +728,11 @@ $("files").addEventListener("close", () => {
 });
 $("run").addEventListener("click", compare);
 $("stats").addEventListener("click", () =>
-  save("papertrail-counts.json", "application/json", JSON.stringify(K.counts(report), null, 2) + "\n"),
+  save(
+    "papertrail-counts.json",
+    "application/json",
+    JSON.stringify(K.counts(report), null, 2) + "\n",
+  ),
 );
 $("offline").addEventListener("click", () =>
   save("papertrail-bridge.html", "text/html;charset=utf-8", appCopy),
